@@ -41,8 +41,9 @@ def test_order_success_and_failed_payment(tmp_path, monkeypatch):
 
 def test_admin_can_update_price_and_stock(tmp_path, monkeypatch):
     monkeypatch.setattr(main, "DB_PATH", tmp_path / "test.db")
+    monkeypatch.setenv("ADMIN_API_KEY", "test-key")
     with TestClient(main.app) as client:
-        response = client.patch("/api/admin/products/whole-wheat", json={"price": 81, "stock": 12})
+        response = client.patch("/api/admin/products/whole-wheat", headers={"X-Admin-Key": "test-key"}, json={"price": 81, "stock": 12})
         assert response.status_code == 200
         assert response.json()["price"] == 81
         assert response.json()["stock"] == 12
