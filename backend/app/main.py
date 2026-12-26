@@ -1,6 +1,10 @@
 from __future__ import annotations
 
 import os
+import re
+import hashlib
+import hmac
+import secrets
 import sqlite3
 import uuid
 from contextlib import closing
@@ -8,9 +12,10 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Literal
 
-from fastapi import Depends, FastAPI, Header, HTTPException
+from fastapi import Depends, FastAPI, Header, HTTPException, Request
 from fastapi.responses import FileResponse, RedirectResponse
 from pydantic import BaseModel, Field
+from starlette.middleware.sessions import SessionMiddleware
 
 ROOT = Path(__file__).resolve().parents[2]
 DB_PATH = Path(os.getenv("DATABASE_PATH", ROOT / "backend" / "data" / "store.db"))
@@ -28,7 +33,15 @@ SEED_PRODUCTS = [
 app = FastAPI(
     title="Wheat & Grain API",
     description="Portfolio demo API for a flour storefront. Payments are simulated.",
-    version="1.0.0",
+    version="1.1.0",
+)
+app.add_middleware(
+    SessionMiddleware,
+    secret_key=os.getenv("SESSION_SECRET", "local-development-only-change-before-deploy"),
+    session_cookie="wg_session",
+    same_site="lax",
+    https_only=os.getenv("COOKIE_SECURE", "false").lower() == "true",
+    max_age=60 * 60 * 24 * 14,
 )
 
 
@@ -56,8 +69,17 @@ def init_db() -> None:
                 active INTEGER NOT NULL DEFAULT 1
             );
 
+            CREATE TABLE IF NOT EXISTS users (
+                id TEXT PRIMARY KEY,
+                name TEXT NOT NULL,
+                email TEXT NOT NULL UNIQUE COLLATE NOCASE,
+                password_hash TEXT NOT NULL,
+                created_at TEXT NOT NULL
+            );
+
             CREATE TABLE IF NOT EXISTS orders (
                 id TEXT PRIMARY KEY,
+                user_id TEXT REFERENCES users(id) ON DELETE SET NULL,
                 customer_name TEXT NOT NULL,
                 phone TEXT NOT NULL,
                 address TEXT NOT NULL,
@@ -84,6 +106,10 @@ def init_db() -> None:
             );
             """
         )
+        order_columns = {row["name"] for row in db.execute("PRAGMA table_info(orders)").fetchall()}
+        if "user_id" not in order_columns:
+            db.execute("ALTER TABLE orders ADD COLUMN user_id TEXT REFERENCES users(id) ON DELETE SET NULL")
+
         count = db.execute("SELECT COUNT(*) FROM products").fetchone()[0]
         if count == 0:
             db.executemany(
@@ -139,6 +165,17 @@ class OrderCreate(BaseModel):
     items: list[OrderItemIn] = Field(min_length=1, max_length=30)
 
 
+class RegisterIn(BaseModel):
+    name: str = Field(min_length=2, max_length=80)
+    email: str = Field(min_length=5, max_length=254)
+    password: str = Field(min_length=8, max_length=128)
+
+
+class LoginIn(BaseModel):
+    email: str = Field(min_length=5, max_length=254)
+    password: str = Field(min_length=8, max_length=128)
+
+
 class ProductUpdate(BaseModel):
     price: int | None = Field(default=None, ge=0, le=100000)
     stock: int | None = Field(default=None, ge=0, le=100000)
@@ -152,6 +189,110 @@ class OrderStatusUpdate(BaseModel):
 @app.get("/api/health")
 def health() -> dict:
     return {"status": "ok", "application": "Wheat & Grain", "mode": "portfolio-demo"}
+
+
+def hash_password(password: str, salt: bytes | None = None) -> str:
+    salt = salt or secrets.token_bytes(16)
+    iterations = 260_000
+    digest = hashlib.pbkdf2_hmac("sha256", password.encode("utf-8"), salt, iterations)
+    return f"pbkdf2_sha256\${iterations}\${salt.hex()}\${digest.hex()}"
+
+
+def verify_password(password: str, stored_hash: str) -> bool:
+    try:
+        algorithm, iterations_text, salt_hex, digest_hex = stored_hash.split("$", 3)
+        if algorithm != "pbkdf2_sha256":
+            return False
+        calculated = hashlib.pbkdf2_hmac(
+            "sha256", password.encode("utf-8"), bytes.fromhex(salt_hex), int(iterations_text)
+        )
+        return hmac.compare_digest(calculated.hex(), digest_hex)
+    except (ValueError, TypeError):
+        return False
+
+
+def get_current_user(request: Request) -> dict | None:
+    user_id = request.session.get("user_id")
+    if not user_id:
+        return None
+    with closing(connect()) as db:
+        row = db.execute("SELECT id, name, email, created_at FROM users WHERE id = ?", (user_id,)).fetchone()
+    if row is None:
+        request.session.clear()
+        return None
+    return dict(row)
+
+
+def require_user(request: Request) -> dict:
+    user = get_current_user(request)
+    if user is None:
+        raise HTTPException(status_code=401, detail="Please sign in to view your account.")
+    return user
+
+
+@app.post("/api/auth/register", status_code=201)
+def register_account(data: RegisterIn, request: Request) -> dict:
+    email = data.email.strip().lower()
+    if not re.fullmatch(r"[^\s@]+@[^\s@]+\.[^\s@]+", email):
+        raise HTTPException(status_code=422, detail="Enter a valid email address.")
+    user_id = f"USR-{uuid.uuid4().hex[:12].upper()}"
+    created_at = datetime.now(timezone.utc).isoformat()
+    with closing(connect()) as db:
+        try:
+            db.execute(
+                "INSERT INTO users (id, name, email, password_hash, created_at) VALUES (?, ?, ?, ?, ?)",
+                (user_id, data.name.strip(), email, hash_password(data.password), created_at),
+            )
+            db.commit()
+        except sqlite3.IntegrityError:
+            raise HTTPException(status_code=409, detail="An account with this email already exists.")
+    request.session.clear()
+    request.session["user_id"] = user_id
+    return {"id": user_id, "name": data.name.strip(), "email": email, "created_at": created_at}
+
+
+@app.post("/api/auth/login")
+def login_account(data: LoginIn, request: Request) -> dict:
+    email = data.email.strip().lower()
+    with closing(connect()) as db:
+        row = db.execute("SELECT * FROM users WHERE email = ? COLLATE NOCASE", (email,)).fetchone()
+    if row is None or not verify_password(data.password, row["password_hash"]):
+        raise HTTPException(status_code=401, detail="Email or password is incorrect.")
+    request.session.clear()
+    request.session["user_id"] = row["id"]
+    return {"id": row["id"], "name": row["name"], "email": row["email"], "created_at": row["created_at"]}
+
+
+@app.post("/api/auth/logout")
+def logout_account(request: Request) -> dict:
+    request.session.clear()
+    return {"message": "You have been signed out."}
+
+
+@app.get("/api/auth/me")
+def current_account(request: Request) -> dict:
+    user = get_current_user(request)
+    return {"authenticated": user is not None, "user": user}
+
+
+@app.get("/api/account/orders")
+def account_orders(user: dict = Depends(require_user)) -> list[dict]:
+    with closing(connect()) as db:
+        orders = db.execute(
+            "SELECT * FROM orders WHERE user_id = ? ORDER BY created_at DESC LIMIT 100",
+            (user["id"],),
+        ).fetchall()
+        result = []
+        for order in orders:
+            row = dict(order)
+            row["items"] = [
+                dict(item) for item in db.execute(
+                    "SELECT product_name, grind, quantity, unit_price, line_total FROM order_items WHERE order_id = ?",
+                    (order["id"],),
+                ).fetchall()
+            ]
+            result.append(row)
+    return result
 
 
 @app.get("/api/products")
@@ -189,7 +330,9 @@ def update_product(product_id: str, changes: ProductUpdate, _: None = Depends(re
 
 
 @app.post("/api/orders", status_code=201)
-def create_order(order: OrderCreate) -> dict:
+def create_order(order: OrderCreate, request: Request) -> dict:
+    current_user = get_current_user(request)
+    user_id = current_user["id"] if current_user else None
     order_id = f"WG-{uuid.uuid4().hex[:8].upper()}"
     now = datetime.now(timezone.utc)
     subtotal = 0
@@ -218,11 +361,11 @@ def create_order(order: OrderCreate) -> dict:
 
             db.execute(
                 """INSERT INTO orders
-                (id, customer_name, phone, address, city, pin, subtotal, payment_method,
+                (id, user_id, customer_name, phone, address, city, pin, subtotal, payment_method,
                  payment_status, payment_reference, status, delivery_eta_minutes, created_at)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
                 (
-                    order_id, order.name.strip(), order.phone.strip(), order.address.strip(),
+                    order_id, user_id, order.name.strip(), order.phone.strip(), order.address.strip(),
                     order.city.strip(), order.pin, subtotal, order.payment_method,
                     payment_status, payment_reference, status, DELIVERY_MINUTES,
                     now.isoformat(),
