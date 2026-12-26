@@ -196,6 +196,32 @@
       .order-reference span { color: var(--muted); }
       .order-reference strong { text-align: right; }
       @media (max-width: 760px) { .admin-link { display: none; } }
+
+      .account-button { border: 1px solid var(--line); border-radius: 999px; padding: 10px 14px; background: transparent; color: var(--green); font-size: 12px; font-weight: 800; }
+      .account-button:hover { background: #edf1e8; }
+      .account-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; padding: 5px; margin-bottom: 16px; border-radius: 12px; background: var(--cream); }
+      .account-tab { border: 0; border-radius: 9px; padding: 10px; background: transparent; color: var(--muted); font-size: 12px; font-weight: 800; }
+      .account-tab.active { background: var(--paper); color: var(--green); box-shadow: 0 2px 8px rgb(0 0 0 / 6%); }
+      .account-form[hidden], #accountSignedOut[hidden], #accountSignedIn[hidden], #orderHistory[hidden] { display: none; }
+      .account-form label { display: grid; gap: 6px; font-size: 12px; font-weight: 700; }
+      .account-form input { width: 100%; padding: 11px 12px; border: 1px solid var(--line); border-radius: 9px; background: white; color: var(--ink); }
+      .account-message { min-height: 18px; margin: 12px 0 0; color: #a04d31; font-size: 12px; }
+      .account-welcome { display: flex; align-items: center; gap: 12px; margin: 5px 0 20px; }
+      .account-avatar { display: grid; place-items: center; width: 43px; height: 43px; border-radius: 50%; background: #edf1e8; color: var(--green); font-size: 22px; }
+      .account-welcome strong, .account-welcome small { display: block; }
+      .account-welcome strong { font-family: Georgia, serif; font-size: 18px; }
+      .account-welcome small { margin-top: 3px; color: var(--muted); font-size: 12px; }
+      .account-signout { display: block; width: 100%; margin: 9px 0 0; padding: 11px; border: 1px solid var(--line); border-radius: 10px; background: white; color: var(--muted); font-size: 12px; font-weight: 700; }
+      .order-history { margin-top: 20px; padding-top: 17px; border-top: 1px solid var(--line); }
+      .history-heading { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+      .history-heading h3 { margin: 0; font-family: Georgia, serif; font-size: 20px; }
+      .history-heading button { border: 0; background: transparent; color: var(--green); font-size: 11px; font-weight: 800; }
+      .history-card { padding: 12px 0; border-top: 1px solid var(--line); }
+      .history-card:first-child { border-top: 0; }
+      .history-card-head { display: flex; justify-content: space-between; gap: 10px; font-size: 12px; font-weight: 800; }
+      .history-card p { margin: 6px 0 0; color: var(--muted); font-size: 11px; line-height: 1.6; }
+      .history-empty { padding: 16px 0; color: var(--muted); font-size: 12px; line-height: 1.6; }
+      @media (max-width: 760px) { .account-button { padding: 9px 10px; font-size: 11px; } }
 </style>
   </head>
   <body>
@@ -289,6 +315,43 @@
         <p class="delivery-footnote">Portfolio demo only. No real payment is collected. Delivery is an illustrative 30-minute estimate.</p>
       </div>
     </dialog>
+
+    <dialog id="accountDialog" aria-labelledby="accountTitle">
+      <div class="dialog-inner">
+        <div class="dialog-heading">
+          <div><h2 id="accountTitle">Your account</h2><p>Sign in to keep track of your flour orders.</p></div>
+          <button class="close-button" type="button" data-close="accountDialog" aria-label="Close account">×</button>
+        </div>
+        <div id="accountSignedOut">
+          <div class="account-tabs" role="tablist" aria-label="Account access">
+            <button class="account-tab active" id="loginMode" type="button" aria-selected="true">Sign in</button>
+            <button class="account-tab" id="registerMode" type="button" aria-selected="false">Create account</button>
+          </div>
+          <form id="loginForm" class="checkout-fields account-form">
+            <label>Email address<input name="email" type="email" autocomplete="email" required maxlength="254" placeholder="you@example.com"></label>
+            <label>Password<input name="password" type="password" autocomplete="current-password" required minlength="8" maxlength="128" placeholder="Your password"></label>
+            <button class="primary-button" type="submit">Sign in</button>
+          </form>
+          <form id="registerForm" class="checkout-fields account-form" hidden>
+            <label>Your name<input name="name" autocomplete="name" required minlength="2" maxlength="80" placeholder="Your full name"></label>
+            <label>Email address<input name="email" type="email" autocomplete="email" required maxlength="254" placeholder="you@example.com"></label>
+            <label>Create password<input name="password" type="password" autocomplete="new-password" required minlength="8" maxlength="128" placeholder="At least 8 characters"></label>
+            <button class="primary-button" type="submit">Create account</button>
+          </form>
+          <p class="account-message" id="accountMessage" role="status" aria-live="polite"></p>
+        </div>
+        <div id="accountSignedIn" hidden>
+          <div class="account-welcome"><span class="account-avatar" aria-hidden="true">✳</span><div><strong id="accountGreeting">Welcome back</strong><small id="accountEmail"></small></div></div>
+          <button class="primary-button" id="showOrderHistory" type="button">View my orders</button>
+          <button class="account-signout" id="logoutButton" type="button">Sign out</button>
+          <section class="order-history" id="orderHistory" hidden>
+            <div class="history-heading"><h3>Order history</h3><button type="button" id="refreshHistory">Refresh</button></div>
+            <div id="historyList"></div>
+          </section>
+        </div>
+      </div>
+    </dialog>
+
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
     <script>
