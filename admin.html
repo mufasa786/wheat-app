@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f8f5ed">
+  <title>Store admin — Wheat & Grain</title>
+  <link rel="stylesheet" href="/admin.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/"><span class="brand-mark">🌾</span><span>Wheat &amp; Grain <small>STORE ADMIN</small></span></a>
+    <a href="/" class="back-link">← View storefront</a>
+  </header>
+  <main class="wrap">
+    <section class="intro">
+      <p class="eyebrow">PORTFOLIO DEMO</p>
+      <h1>Store overview</h1>
+      <p>Review demo orders, adjust catalogue prices and stock, and update order statuses.</p>
+    </section>
+
+    <section class="auth-card" id="authCard">
+      <div>
+        <h2>Admin access</h2>
+        <p>Enter the <code>ADMIN_API_KEY</code> configured on the backend. It is kept only for this browser session.</p>
+      </div>
+      <form id="authForm">
+        <label for="adminKey">Admin API key</label>
+        <div class="key-row"><input id="adminKey" type="password" autocomplete="current-password" required placeholder="Enter demo admin key"><button type="submit">Unlock dashboard</button></div>
+        <p class="error" id="authError" aria-live="polite"></p>
+      </form>
+    </section>
+
+    <section id="dashboard" hidden>
+      <div class="dashboard-actions"><span id="lastUpdated">Not loaded yet</span><button class="secondary" id="refreshButton">↻ Refresh</button><button class="secondary" id="lockButton">Lock admin</button></div>
+      <section class="metrics" id="metrics" aria-label="Store metrics"></section>
+      <section class="panel">
+        <div class="panel-heading"><div><p class="eyebrow">CATALOGUE</p><h2>Products &amp; inventory</h2></div></div>
+        <div class="table-wrap"><table><thead><tr><th>Product</th><th>Category</th><th>Price (₹)</th><th>Stock (bags)</th><th></th></tr></thead><tbody id="productRows"></tbody></table></div>
+      </section>
+      <section class="panel">
+        <div class="panel-heading"><div><p class="eyebrow">RECENT ACTIVITY</p><h2>Customer orders</h2></div></div>
+        <div id="orderList" class="order-list"></div>
+      </section>
+    </section>
+    <p class="notice">This is a portfolio demonstration. The admin key is a simple shared-key gate, not production-grade user authentication. Do not use real customer data or real payments.</p>
+  </main>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="/admin.js"></script>
+</body>
+</html>
