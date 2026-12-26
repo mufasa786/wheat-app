@@ -187,7 +187,42 @@
         .product-controls { grid-template-columns: 1fr auto; }
         .product-buy { display: grid; grid-template-columns: 1fr; justify-items: end; }
       }
-    </style>
+    
+      .admin-link { color: var(--green); font-size: 12px; font-weight: 700; text-decoration: none; }
+      .admin-link:hover { text-decoration: underline; }
+      .checkout-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+      .checkout-fields select { width: 100%; padding: 12px 13px; border: 1px solid var(--line); border-radius: 10px; background: white; color: var(--ink); }
+      .order-reference { display: flex; justify-content: space-between; gap: 12px; margin: 12px 0; padding: 12px; background: var(--cream); border-radius: 9px; font-size: 13px; }
+      .order-reference span { color: var(--muted); }
+      .order-reference strong { text-align: right; }
+      @media (max-width: 760px) { .admin-link { display: none; } }
+
+      .account-button { border: 1px solid var(--line); border-radius: 999px; padding: 10px 14px; background: transparent; color: var(--green); font-size: 12px; font-weight: 800; }
+      .account-button:hover { background: #edf1e8; }
+      .account-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; padding: 5px; margin-bottom: 16px; border-radius: 12px; background: var(--cream); }
+      .account-tab { border: 0; border-radius: 9px; padding: 10px; background: transparent; color: var(--muted); font-size: 12px; font-weight: 800; }
+      .account-tab.active { background: var(--paper); color: var(--green); box-shadow: 0 2px 8px rgb(0 0 0 / 6%); }
+      .account-form[hidden], #accountSignedOut[hidden], #accountSignedIn[hidden], #orderHistory[hidden] { display: none; }
+      .account-form label { display: grid; gap: 6px; font-size: 12px; font-weight: 700; }
+      .account-form input { width: 100%; padding: 11px 12px; border: 1px solid var(--line); border-radius: 9px; background: white; color: var(--ink); }
+      .account-message { min-height: 18px; margin: 12px 0 0; color: #a04d31; font-size: 12px; }
+      .account-welcome { display: flex; align-items: center; gap: 12px; margin: 5px 0 20px; }
+      .account-avatar { display: grid; place-items: center; width: 43px; height: 43px; border-radius: 50%; background: #edf1e8; color: var(--green); font-size: 22px; }
+      .account-welcome strong, .account-welcome small { display: block; }
+      .account-welcome strong { font-family: Georgia, serif; font-size: 18px; }
+      .account-welcome small { margin-top: 3px; color: var(--muted); font-size: 12px; }
+      .account-signout { display: block; width: 100%; margin: 9px 0 0; padding: 11px; border: 1px solid var(--line); border-radius: 10px; background: white; color: var(--muted); font-size: 12px; font-weight: 700; }
+      .order-history { margin-top: 20px; padding-top: 17px; border-top: 1px solid var(--line); }
+      .history-heading { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+      .history-heading h3 { margin: 0; font-family: Georgia, serif; font-size: 20px; }
+      .history-heading button { border: 0; background: transparent; color: var(--green); font-size: 11px; font-weight: 800; }
+      .history-card { padding: 12px 0; border-top: 1px solid var(--line); }
+      .history-card:first-child { border-top: 0; }
+      .history-card-head { display: flex; justify-content: space-between; gap: 10px; font-size: 12px; font-weight: 800; }
+      .history-card p { margin: 6px 0 0; color: var(--muted); font-size: 11px; line-height: 1.6; }
+      .history-empty { padding: 16px 0; color: var(--muted); font-size: 12px; line-height: 1.6; }
+      @media (max-width: 760px) { .account-button { padding: 9px 10px; font-size: 11px; } }
+</style>
   </head>
   <body>
     <header class="shell topbar">
@@ -196,6 +231,7 @@
         <span class="brand-name">Wheat &amp; Grain</span>
       </a>
       <div class="header-actions">
+        <a class="admin-link" href="/admin.html">Admin demo ↗</a>
         <div class="delivery-note" aria-label="Delivery in 30 minutes">◷ <span>At your door in</span> 30 min</div>
         <button class="cart-button" id="openCart" type="button" aria-haspopup="dialog">
           <span aria-hidden="true">🛍</span> Basket <span class="cart-count" id="cartCount" aria-live="polite">0</span>
@@ -208,7 +244,7 @@
         <div>
           <p class="eyebrow">Fresh from the mill</p>
           <h1 id="heroTitle">Good grain.<br><em>Ground your way.</em></h1>
-          <p class="hero-copy">Choose your favourite flour, pick the grind that suits your recipe, and enjoy it fresh at home.</p>
+          <p class="hero-copy">Choose from Indian grains and regional favourites, select the grind for your recipe, and enjoy freshly milled flour at home.</p>
           <div class="hero-delivery">◷ &nbsp; Quick delivery, estimated in 30 minutes</div>
         </div>
         <div class="hero-art" aria-label="Fresh grain ready to be milled">
@@ -220,9 +256,9 @@
       <section class="shell shop" aria-labelledby="shopTitle">
         <div class="section-heading">
           <div>
-            <p class="eyebrow">The flour market</p>
+            <p class="eyebrow">The Indian grain market</p>
             <h2 id="shopTitle">Find your perfect flour</h2>
-            <p>Every bag is 1 kg. Choose a grind for each flour.</p>
+            <p>Explore Indian staples, regional millets and traditional flour favourites. Every bag is 1 kg; choose Medium, Fine or Extra Fine.</p>
           </div>
           <label>
             <span class="sr-only" hidden>Search flours</span>
@@ -259,23 +295,91 @@
           <label>Your name<input name="name" autocomplete="name" required maxlength="80" placeholder="e.g. Asha Patel"></label>
           <label>Phone number<input name="phone" type="tel" autocomplete="tel" required maxlength="20" placeholder="Your contact number"></label>
           <label>Delivery address<input name="address" autocomplete="street-address" required maxlength="180" placeholder="House / flat, street, area"></label>
+          <div class="checkout-row">
+            <label>City<input name="city" required maxlength="80" placeholder="e.g. Pune"></label>
+            <label>PIN code<input name="pin" inputmode="numeric" pattern="[0-9]{6}" required placeholder="6 digits"></label>
+          </div>
+          <label>Demo payment method
+            <select name="payment_method" required>
+              <option>Demo UPI</option><option>Demo Card</option><option>Cash on delivery</option>
+            </select>
+          </label>
+          <label>Simulated payment outcome
+            <select name="simulated_payment_result" required>
+              <option value="success">Successful payment</option>
+              <option value="failed">Failed payment (test)</option>
+            </select>
+          </label>
           <button class="primary-button" type="submit">Place demo order · <span id="checkoutTotal">₹0</span></button>
         </form>
-        <p class="delivery-footnote">This storefront demo does not process payment or dispatch real orders.</p>
+        <p class="delivery-footnote">Portfolio demo only. No real payment is collected. Delivery is an illustrative 30-minute estimate.</p>
       </div>
     </dialog>
+
+    <dialog id="accountDialog" aria-labelledby="accountTitle">
+      <div class="dialog-inner">
+        <div class="dialog-heading">
+          <div><h2 id="accountTitle">Your account</h2><p>Sign in to keep track of your flour orders.</p></div>
+          <button class="close-button" type="button" data-close="accountDialog" aria-label="Close account">×</button>
+        </div>
+        <div id="accountSignedOut">
+          <div class="account-tabs" role="tablist" aria-label="Account access">
+            <button class="account-tab active" id="loginMode" type="button" aria-selected="true">Sign in</button>
+            <button class="account-tab" id="registerMode" type="button" aria-selected="false">Create account</button>
+          </div>
+          <form id="loginForm" class="checkout-fields account-form">
+            <label>Email address<input name="email" type="email" autocomplete="email" required maxlength="254" placeholder="you@example.com"></label>
+            <label>Password<input name="password" type="password" autocomplete="current-password" required minlength="8" maxlength="128" placeholder="Your password"></label>
+            <button class="primary-button" type="submit">Sign in</button>
+          </form>
+          <form id="registerForm" class="checkout-fields account-form" hidden>
+            <label>Your name<input name="name" autocomplete="name" required minlength="2" maxlength="80" placeholder="Your full name"></label>
+            <label>Email address<input name="email" type="email" autocomplete="email" required maxlength="254" placeholder="you@example.com"></label>
+            <label>Create password<input name="password" type="password" autocomplete="new-password" required minlength="8" maxlength="128" placeholder="At least 8 characters"></label>
+            <button class="primary-button" type="submit">Create account</button>
+          </form>
+          <p class="account-message" id="accountMessage" role="status" aria-live="polite"></p>
+        </div>
+        <div id="accountSignedIn" hidden>
+          <div class="account-welcome"><span class="account-avatar" aria-hidden="true">✳</span><div><strong id="accountGreeting">Welcome back</strong><small id="accountEmail"></small></div></div>
+          <button class="primary-button" id="showOrderHistory" type="button">View my orders</button>
+          <button class="account-signout" id="logoutButton" type="button">Sign out</button>
+          <section class="order-history" id="orderHistory" hidden>
+            <div class="history-heading"><h3>Order history</h3><button type="button" id="refreshHistory">Refresh</button></div>
+            <div id="historyList"></div>
+          </section>
+        </div>
+      </div>
+    </dialog>
+
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
     <script>
       const products = [
-        { id: "whole-wheat", name: "Stoneground Atta", category: "Wheat", price: 78, emoji: "🌾", bg: "#eee4d0", description: "Hearty whole wheat with a naturally nutty flavour." },
-        { id: "durum", name: "Golden Durum", category: "Wheat", price: 92, emoji: "🌽", bg: "#f2e5c6", description: "Golden, protein-rich wheat for pasta and breads." },
-        { id: "ragi", name: "Ragi Flour", category: "Millets", price: 86, emoji: "🫘", bg: "#eadbd0", description: "Earthy finger millet, full of wholesome goodness." },
-        { id: "bajra", name: "Pearl Millet", category: "Millets", price: 72, emoji: "🌱", bg: "#e7e6cd", description: "A rustic millet flour for nourishing everyday meals." },
-        { id: "rice", name: "Red Rice Flour", category: "Rice", price: 98, emoji: "🍚", bg: "#f0ded5", description: "A gently sweet flour with a delicate, smooth texture." },
-        { id: "chickpea", name: "Chickpea Besan", category: "Pulses", price: 84, emoji: "🟡", bg: "#f1e6c8", description: "A versatile, protein-packed favourite for your kitchen." }
+        { id: "whole-wheat", name: "Stoneground Whole Wheat Atta", category: "Wheat", price: 78, emoji: "🌾", bg: "#eee4d0", description: "Everyday gehun atta for soft rotis, chapatis and parathas." },
+        { id: "durum", name: "Golden Durum Wheat Flour", category: "Wheat", price: 92, emoji: "🌽", bg: "#f2e5c6", description: "Golden durum wheat flour for breads, pasta and hearty bakes." },
+        { id: "rice-white", name: "Traditional White Rice Flour", category: "Rice", price: 90, emoji: "🍚", bg: "#f2eee3", description: "Fine-textured rice flour for idiyappam, dosa, snacks and batters." },
+        { id: "rice-red", name: "Red Rice Flour", category: "Rice", price: 98, emoji: "🍚", bg: "#f0ded5", description: "Nutty red rice flour for regional dishes, porridge and baking." },
+        { id: "rice-brown", name: "Brown Rice Flour", category: "Rice", price: 96, emoji: "🍚", bg: "#e8d9c5", description: "Whole-grain brown rice flour for rotis, pancakes and baking." },
+        { id: "maize", name: "Makki Atta (Maize Flour)", category: "Other Cereals", price: 72, emoji: "🌽", bg: "#f4e5b7", description: "Classic maize flour for makki ki roti and savoury preparations." },
+        { id: "barley", name: "Jau (Barley) Flour", category: "Other Cereals", price: 88, emoji: "🌾", bg: "#e8dfc8", description: "Traditional barley flour for sattu blends, rotis and porridges." },
+        { id: "oats", name: "Oat Flour", category: "Other Cereals", price: 115, emoji: "🥣", bg: "#eee6d8", description: "Mild oat flour for breakfast, pancakes and home baking." },
+        { id: "jowar", name: "Jowar (Sorghum) Flour", category: "Millets", price: 78, emoji: "🌱", bg: "#e8e6d2", description: "A Maharashtra and Deccan favourite for bhakri and everyday meals." },
+        { id: "bajra", name: "Bajra (Pearl Millet) Flour", category: "Millets", price: 72, emoji: "🌱", bg: "#e7e6cd", description: "Rustic pearl millet flour for bajra rotla, roti and khichdi." },
+        { id: "ragi", name: "Ragi (Finger Millet) Flour", category: "Millets", price: 86, emoji: "🫘", bg: "#eadbd0", description: "Earthy nachni flour for ragi dosa, porridge, bhakri and baking." },
+        { id: "foxtail", name: "Kangni (Foxtail Millet) Flour", category: "Millets", price: 105, emoji: "🌾", bg: "#e9e1c8", description: "Foxtail millet flour for regional rotis, dosa and savoury recipes." },
+        { id: "little-millet", name: "Kutki (Little Millet) Flour", category: "Millets", price: 105, emoji: "🌾", bg: "#e6e3cf", description: "Little millet flour for traditional meals and gluten-free recipes." },
+        { id: "kodo", name: "Kodo Millet Flour", category: "Millets", price: 108, emoji: "🌾", bg: "#e6ddc8", description: "Kodo millet flour for bhakri, dosa and everyday grain variety." },
+        { id: "barnyard", name: "Sawa (Barnyard Millet) Flour", category: "Millets", price: 108, emoji: "🌾", bg: "#e8e4d3", description: "Barnyard millet flour, also known as jhangora or sanwa in different regions." },
+        { id: "proso", name: "Cheena (Proso Millet) Flour", category: "Millets", price: 105, emoji: "🌾", bg: "#e8e2c9", description: "Proso millet flour for porridge, flatbreads and regional recipes." },
+        { id: "browntop", name: "Korale (Browntop Millet) Flour", category: "Millets", price: 110, emoji: "🌾", bg: "#e4ddca", description: "Traditional browntop millet flour for millet-based meals." },
+        { id: "buckwheat", name: "Kuttu (Buckwheat) Flour", category: "Pseudocereals", price: 130, emoji: "🌰", bg: "#eadfce", description: "Buckwheat flour commonly used in vrat recipes, rotis and pancakes." },
+        { id: "amaranth", name: "Rajgira (Amaranth) Flour", category: "Pseudocereals", price: 125, emoji: "🌿", bg: "#e9dfd2", description: "Amaranth flour for vrat puri, laddoo, thalipeeth and baking." },
+        { id: "chickpea", name: "Besan (Chickpea Flour)", category: "Pulses & Legumes", price: 84, emoji: "🟡", bg: "#f1e6c8", description: "Classic chana besan for pakoras, chilla, kadhi and batters." },
+        { id: "moong", name: "Moong Dal Flour", category: "Pulses & Legumes", price: 105, emoji: "🟢", bg: "#e5e8cf", description: "Mung bean flour for chilla, savoury pancakes and snacks." },
+        { id: "urad", name: "Urad Dal Flour", category: "Pulses & Legumes", price: 110, emoji: "⚪", bg: "#e8e2d7", description: "Black gram flour for traditional batters, papad and snacks." }
       ];
-      const grinds = ["High", "Medium", "Fine", "Extra fine"];
+      const grinds = ["Medium", "Fine", "Extra Fine"];
       const categories = ["All flours", ...new Set(products.map((product) => product.category))];
       const cart = new Map();
       let activeCategory = "All flours";
@@ -285,6 +389,107 @@
       const cartDialog = document.querySelector("#cartDialog");
       const checkoutDialog = document.querySelector("#checkoutDialog");
       const rupees = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 });
+      const accountDialog = document.querySelector("#accountDialog");
+      let currentUser = null;
+      let checkoutAfterAuth = false;
+
+      function escapeHtml(value) {
+        const map = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
+        return String(value ?? "").replace(/[&<>"']/g, (character) => map[character]);
+      }
+
+      function renderAccount() {
+        document.querySelector("#accountButton").textContent = currentUser
+          ? "Hi, " + currentUser.name.split(" ")[0]
+          : "Sign in";
+        document.querySelector("#accountSignedOut").hidden = Boolean(currentUser);
+        document.querySelector("#accountSignedIn").hidden = !currentUser;
+        if (currentUser) {
+          document.querySelector("#accountGreeting").textContent = "Welcome, " + currentUser.name;
+          document.querySelector("#accountEmail").textContent = currentUser.email;
+        }
+      }
+
+      function setAccountMode(mode) {
+        document.querySelector("#loginForm").hidden = mode !== "login";
+        document.querySelector("#registerForm").hidden = mode !== "register";
+        document.querySelector("#loginMode").classList.toggle("active", mode === "login");
+        document.querySelector("#registerMode").classList.toggle("active", mode === "register");
+        document.querySelector("#loginMode").setAttribute("aria-selected", String(mode === "login"));
+        document.querySelector("#registerMode").setAttribute("aria-selected", String(mode === "register"));
+        document.querySelector("#accountMessage").textContent = "";
+      }
+
+      async function refreshAccount() {
+        try {
+          const response = await fetch("/api/auth/me");
+          const data = await response.json();
+          currentUser = data.authenticated ? data.user : null;
+        } catch (error) {
+          currentUser = null;
+        }
+        renderAccount();
+      }
+
+      async function loadOrderHistory() {
+        const list = document.querySelector("#historyList");
+        list.innerHTML = '<p class="history-empty">Loading your orders…</p>';
+        document.querySelector("#orderHistory").hidden = false;
+        try {
+          const response = await fetch("/api/account/orders");
+          const data = await response.json();
+          if (!response.ok) throw new Error(data.detail || "Unable to load your orders.");
+          if (!data.length) {
+            list.innerHTML = '<p class="history-empty">No orders yet. Your completed demo checkouts will appear here.</p>';
+            return;
+          }
+          list.innerHTML = data.map((order) => {
+            const items = (order.items || []).map((item) =>
+              escapeHtml(item.product_name) + " · " + escapeHtml(item.grind) + " × " + item.quantity
+            ).join("<br>");
+            return '<article class="history-card"><div class="history-card-head"><span>' +
+              escapeHtml(order.id) + '</span><span>₹' + Number(order.subtotal).toLocaleString("en-IN") +
+              '</span></div><p>' + items + '<br>' + escapeHtml(String(order.status).replaceAll("_", " ")) +
+              ' · ' + escapeHtml(order.payment_status) + '<br>' +
+              new Date(order.created_at).toLocaleString() + ' · ETA shown: ' +
+              Number(order.delivery_eta_minutes) + ' min</p></article>';
+          }).join("");
+        } catch (error) {
+          list.innerHTML = '<p class="history-empty">' + escapeHtml(error.message) + '</p>';
+        }
+      }
+
+      async function submitAccountForm(form, endpoint) {
+        const message = document.querySelector("#accountMessage");
+        const submit = form.querySelector('button[type="submit"]');
+        submit.disabled = true;
+        message.textContent = "";
+        try {
+          const payload = Object.fromEntries(new FormData(form).entries());
+          const response = await fetch(endpoint, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+          });
+          const data = await response.json();
+          if (!response.ok) throw new Error(data.detail || "Unable to access your account.");
+          currentUser = data;
+          form.reset();
+          document.querySelector("#orderHistory").hidden = true;
+          renderAccount();
+          showToast("Signed in successfully.");
+          if (checkoutAfterAuth) {
+            checkoutAfterAuth = false;
+            accountDialog.close();
+            document.querySelector('input[name="name"]').value = currentUser.name;
+            checkoutDialog.showModal();
+          }
+        } catch (error) {
+          message.textContent = error.message;
+        } finally {
+          submit.disabled = false;
+        }
+      }
 
       function renderFilters() {
         categoryFilters.innerHTML = categories.map((category) =>
@@ -316,7 +521,7 @@
                 </div>
               </div>
             </div>
-          </article>`).join("") : '<p class="empty-state">No flours found. Try another search or category.</p>';
+          </article>`).join("") : '<p class="empty-state">No grains found. Try another search or category.</p>';
       }
 
       function cartQuantity() {
@@ -341,7 +546,7 @@
               </div>
             </div>
             <span class="cart-item-price">${rupees.format(item.product.price * item.quantity)}</span>
-          </div>`).join("") : '<div class="cart-empty">Your basket is empty.<br>Choose a flour to get started.</div>';
+          </div>`).join("") : '<div class="cart-empty">Your basket is empty.<br>Choose a grain flour to get started.</div>';
         document.querySelector("#cartTotal").textContent = rupees.format(cartTotal());
         const checkoutTotal = document.querySelector("#checkoutTotal");
         if (checkoutTotal) checkoutTotal.textContent = rupees.format(cartTotal());
@@ -382,6 +587,32 @@
         renderCart();
         cartDialog.showModal();
       });
+      document.querySelector("#accountButton").addEventListener("click", async () => {
+        await refreshAccount();
+        if (!currentUser) setAccountMode("login");
+        accountDialog.showModal();
+      });
+      document.querySelector("#loginMode").addEventListener("click", () => setAccountMode("login"));
+      document.querySelector("#registerMode").addEventListener("click", () => setAccountMode("register"));
+      document.querySelector("#loginForm").addEventListener("submit", (event) => {
+        event.preventDefault();
+        submitAccountForm(event.currentTarget, "/api/auth/login");
+      });
+      document.querySelector("#registerForm").addEventListener("submit", (event) => {
+        event.preventDefault();
+        submitAccountForm(event.currentTarget, "/api/auth/register");
+      });
+      document.querySelector("#showOrderHistory").addEventListener("click", loadOrderHistory);
+      document.querySelector("#refreshHistory").addEventListener("click", loadOrderHistory);
+      document.querySelector("#logoutButton").addEventListener("click", async () => {
+        await fetch("/api/auth/logout", { method: "POST" });
+        currentUser = null;
+        document.querySelector("#orderHistory").hidden = true;
+        renderAccount();
+        accountDialog.close();
+        showToast("You have been signed out.");
+      });
+
       document.querySelector("#cartItems").addEventListener("click", (event) => {
         const button = event.target.closest("[data-quantity]");
         if (!button) return;
@@ -394,29 +625,94 @@
       document.querySelector("#checkoutButton").addEventListener("click", () => {
         if (cart.size === 0) return;
         cartDialog.close();
+        if (!currentUser) {
+          checkoutAfterAuth = true;
+          setAccountMode("login");
+          accountDialog.showModal();
+          showToast("Sign in or create an account before checkout.");
+          return;
+        }
+        document.querySelector('input[name="name"]').value = currentUser.name;
         checkoutDialog.showModal();
       });
       document.querySelectorAll("[data-close]").forEach((button) => {
         button.addEventListener("click", () => document.getElementById(button.dataset.close).close());
       });
-      document.querySelector("#checkoutForm").addEventListener("submit", (event) => {
-        event.preventDefault();
-        if (!event.currentTarget.reportValidity() || cart.size === 0) return;
-        document.querySelector("#checkoutContent").innerHTML = `
-          <div class="order-success">
-            <div class="success-icon" aria-hidden="true">✓</div>
-            <h2 id="checkoutTitle">Demo order received!</h2>
-            <p>Your flour choices are ready in this demo. A real store would confirm your delivery details and 30-minute estimate here.</p>
-            <button class="primary-button" type="button" id="doneButton">Back to flours</button>
-          </div>`;
-        cart.clear();
+      async function loadProducts() {
+        try {
+          const response = await fetch("/api/products");
+          if (!response.ok) throw new Error("API response was not successful");
+          const data = await response.json();
+          if (Array.isArray(data) && data.length) {
+            products.splice(0, products.length, ...data);
+            categories.splice(0, categories.length, "All flours", ...new Set(products.map((product) => product.category)));
+          }
+        } catch (error) {
+          showToast("API unavailable — start the backend to load live demo data.");
+        }
+        renderFilters();
+        renderProducts();
         renderCart();
-        document.querySelector("#doneButton").addEventListener("click", () => checkoutDialog.close());
+      }
+
+      document.querySelector("#checkoutForm").addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const form = event.currentTarget;
+        if (!form.reportValidity() || cart.size === 0) return;
+        const fields = new FormData(form);
+        const payload = {
+          name: fields.get("name"),
+          phone: fields.get("phone"),
+          address: fields.get("address"),
+          city: fields.get("city"),
+          pin: fields.get("pin"),
+          payment_method: fields.get("payment_method"),
+          simulated_payment_result: fields.get("simulated_payment_result"),
+          items: [...cart.values()].map((item) => ({
+            product_id: item.product.id,
+            grind: item.grind,
+            quantity: item.quantity
+          }))
+        };
+        const submitButton = form.querySelector('button[type="submit"]');
+        submitButton.disabled = true;
+        submitButton.textContent = "Submitting demo order…";
+        try {
+          const response = await fetch("/api/orders", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+          });
+          const result = await response.json();
+          if (!response.ok) throw new Error(result.detail || "Unable to place the demo order.");
+          const completed = result.payment_status !== "failed";
+          document.querySelector("#checkoutContent").innerHTML = `
+            <div class="order-success">
+              <div class="success-icon" aria-hidden="true">${completed ? "✓" : "!"}</div>
+              <h2 id="checkoutTitle">${completed ? "Demo order received!" : "Demo payment not completed"}</h2>
+              <p>${result.message}</p>
+              <div class="order-reference"><span>Order reference</span><strong>${result.order_id}</strong></div>
+              <div class="order-reference"><span>Estimated delivery</span><strong>${result.delivery_eta_minutes} minutes</strong></div>
+              <div class="order-reference"><span>Order total</span><strong>${rupees.format(result.subtotal)}</strong></div>
+              <button class="primary-button" type="button" id="doneButton">${completed ? "Back to flours" : "Back to basket"}</button>
+            </div>`;
+          if (completed) {
+            cart.clear();
+            renderCart();
+          }
+          document.querySelector("#doneButton").addEventListener("click", () => checkoutDialog.close());
+        } catch (error) {
+          showToast(error.message || "Something went wrong. Please try again.");
+        } finally {
+          if (form.isConnected) {
+            submitButton.disabled = false;
+            submitButton.innerHTML = 'Place demo order · <span id="checkoutTotal">' + rupees.format(cartTotal()) + '</span>';
+          }
+        }
       });
 
-      renderFilters();
-      renderProducts();
-      renderCart();
+      loadProducts();
+      refreshAccount();
     </script>
   </body>
 </html>
