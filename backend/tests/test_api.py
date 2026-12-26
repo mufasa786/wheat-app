@@ -8,7 +8,8 @@ def test_health_and_products(tmp_path, monkeypatch):
     with TestClient(main.app) as client:
         assert client.get("/api/health").json()["status"] == "ok"
         products = client.get("/api/products").json()
-        assert len(products) == 6
+        assert len(products) == 22
+        assert {p['category'] for p in products} >= {'Wheat', 'Rice', 'Millets', 'Other Cereals', 'Pseudocereals', 'Pulses & Legumes'}
         assert products[0]["stock"] >= 0
 
 
@@ -78,3 +79,20 @@ def test_admin_can_update_price_and_stock(tmp_path, monkeypatch):
         assert response.status_code == 200
         assert response.json()["price"] == 81
         assert response.json()["stock"] == 12
+
+
+def test_only_medium_fine_and_extra_fine_grinds_are_allowed(tmp_path, monkeypatch):
+    monkeypatch.setattr(main, "DB_PATH", tmp_path / "test.db")
+    with TestClient(main.app) as client:
+        client.get("/api/products")
+        assert client.post("/api/auth/register", json={
+            "name": "Grind Tester", "email": "grind@example.com", "password": "password-123",
+        }).status_code == 201
+        payload = {
+            "name": "Grind Tester", "phone": "9876543210", "address": "12 Sample Street",
+            "city": "Pune", "pin": "411001", "payment_method": "Cash on delivery",
+            "items": [{"product_id": "jowar", "grind": "Extra Fine", "quantity": 1}],
+        }
+        assert client.post("/api/orders", json=payload).status_code == 201
+        payload["items"][0]["grind"] = "Coarse"
+        assert client.post("/api/orders", json=payload).status_code == 422
