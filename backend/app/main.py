@@ -8,7 +8,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Literal
 
-from fastapi import FastAPI, HTTPException
+from fastapi import Depends, FastAPI, Header, HTTPException
 from fastapi.responses import RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
@@ -101,6 +101,14 @@ def startup() -> None:
     init_db()
 
 
+def require_admin(x_admin_key: str | None = Header(default=None)) -> None:
+    expected = os.getenv("ADMIN_API_KEY")
+    if not expected:
+        raise HTTPException(status_code=503, detail="Admin API is disabled until ADMIN_API_KEY is configured.")
+    if x_admin_key != expected:
+        raise HTTPException(status_code=401, detail="A valid X-Admin-Key header is required.")
+
+
 def product_dict(row: sqlite3.Row) -> dict:
     return {
         "id": row["id"],
@@ -155,14 +163,14 @@ def list_products() -> list[dict]:
 
 
 @app.get("/api/admin/products")
-def admin_products() -> list[dict]:
+def admin_products(_: None = Depends(require_admin)) -> list[dict]:
     with closing(connect()) as db:
         rows = db.execute("SELECT * FROM products ORDER BY category, name").fetchall()
     return [product_dict(row) for row in rows]
 
 
 @app.patch("/api/admin/products/{product_id}")
-def update_product(product_id: str, changes: ProductUpdate) -> dict:
+def update_product(product_id: str, changes: ProductUpdate, _: None = Depends(require_admin)) -> dict:
     updates = changes.model_dump(exclude_unset=True)
     if not updates:
         raise HTTPException(status_code=400, detail="Provide at least one product field to update.")
@@ -263,7 +271,7 @@ def get_order(order_id: str) -> dict:
 
 
 @app.get("/api/admin/orders")
-def admin_orders() -> list[dict]:
+def admin_orders(_: None = Depends(require_admin)) -> list[dict]:
     with closing(connect()) as db:
         orders = db.execute("SELECT * FROM orders ORDER BY created_at DESC LIMIT 100").fetchall()
         result = []
@@ -280,7 +288,7 @@ def admin_orders() -> list[dict]:
 
 
 @app.patch("/api/admin/orders/{order_id}")
-def update_order_status(order_id: str, update: OrderStatusUpdate) -> dict:
+def update_order_status(order_id: str, update: OrderStatusUpdate, _: None = Depends(require_admin)) -> dict:
     with closing(connect()) as db:
         cursor = db.execute("UPDATE orders SET status = ? WHERE id = ?", (update.status, order_id))
         if cursor.rowcount == 0:
@@ -291,7 +299,7 @@ def update_order_status(order_id: str, update: OrderStatusUpdate) -> dict:
 
 
 @app.get("/api/admin/summary")
-def admin_summary() -> dict:
+def admin_summary(_: None = Depends(require_admin)) -> dict:
     with closing(connect()) as db:
         products = db.execute("SELECT COUNT(*) FROM products WHERE active = 1").fetchone()[0]
         low_stock = db.execute("SELECT COUNT(*) FROM products WHERE active = 1 AND stock <= 5").fetchone()[0]
