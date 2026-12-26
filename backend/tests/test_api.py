@@ -55,6 +55,12 @@ def test_account_authentication_and_duplicate_email(tmp_path, monkeypatch):
     monkeypatch.setattr(main, "DB_PATH", tmp_path / "test.db")
     with TestClient(main.app) as client:
         assert client.get("/api/account/orders").status_code == 401
+        order_payload = {
+            "name": "Guest", "phone": "9876543210", "address": "No address",
+            "city": "Pune", "pin": "411001", "payment_method": "Demo UPI",
+            "items": [{"product_id": "whole-wheat", "grind": "Medium", "quantity": 1}],
+        }
+        assert client.post("/api/orders", json=order_payload).status_code == 401
         payload = {"name": "New Customer", "email": "new@example.com", "password": "password-123"}
         assert client.post("/api/auth/register", json=payload).status_code == 201
         assert client.post("/api/auth/register", json=payload).status_code == 409
