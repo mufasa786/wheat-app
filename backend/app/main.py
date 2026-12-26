@@ -9,8 +9,7 @@ from pathlib import Path
 from typing import Literal
 
 from fastapi import Depends, FastAPI, Header, HTTPException
-from fastapi.responses import RedirectResponse
-from fastapi.staticfiles import StaticFiles
+from fastapi.responses import FileResponse, RedirectResponse
 from pydantic import BaseModel, Field
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -324,5 +323,16 @@ def admin_redirect() -> RedirectResponse:
     return RedirectResponse("/admin.html")
 
 
-# Static site is mounted last so API and admin routes take priority.
-app.mount("/", StaticFiles(directory=str(ROOT), html=True), name="site")
+# Serve only the intended frontend assets. Do not expose backend source, the
+# SQLite database, environment files, or repository metadata as static files.
+@app.get("/", include_in_schema=False)
+def storefront() -> FileResponse:
+    return FileResponse(ROOT / "index.html")
+
+
+@app.get("/{asset_name}", include_in_schema=False)
+def frontend_asset(asset_name: str) -> FileResponse:
+    allowed_assets = {"index.html", "admin.html", "admin.css", "admin.js"}
+    if asset_name not in allowed_assets:
+        raise HTTPException(status_code=404, detail="Asset not found.")
+    return FileResponse(ROOT / asset_name)
