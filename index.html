@@ -1,0 +1,422 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f8f5ed">
+    <meta name="description" content="Shop freshly milled flours, choose your grind, and get a 30-minute delivery estimate.">
+    <title>Wheat &amp; Grain — Fresh flour, your way</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --ink: #24372d;
+        --muted: #6f796f;
+        --green: #315d45;
+        --green-dark: #264a37;
+        --cream: #f8f5ed;
+        --paper: #fffefa;
+        --line: #e8e4d9;
+        --orange: #e78b42;
+        --shadow: 0 14px 34px rgb(38 54 41 / 8%);
+        font-family: "Avenir Next", Avenir, "Segoe UI", sans-serif;
+      }
+
+      * { box-sizing: border-box; }
+      body { margin: 0; background: var(--cream); color: var(--ink); }
+      button, input, select { font: inherit; }
+      button { cursor: pointer; }
+      button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible {
+        outline: 3px solid #e5a466;
+        outline-offset: 3px;
+      }
+      .shell { width: min(1160px, calc(100% - 48px)); margin: 0 auto; }
+
+      .topbar {
+        height: 76px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        border-bottom: 1px solid var(--line);
+      }
+      .brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; }
+      .brand-mark {
+        display: grid;
+        place-items: center;
+        width: 38px;
+        height: 38px;
+        border-radius: 13px;
+        background: var(--green);
+        color: white;
+        font-size: 21px;
+      }
+      .brand-name { font-family: Georgia, serif; font-size: 20px; font-weight: 700; letter-spacing: -.5px; }
+      .header-actions { display: flex; align-items: center; gap: 24px; }
+      .delivery-note { display: flex; align-items: center; gap: 8px; color: var(--green); font-size: 13px; font-weight: 700; }
+      .delivery-note span { color: var(--muted); font-weight: 500; }
+      .cart-button {
+        display: inline-flex;
+        align-items: center;
+        gap: 9px;
+        border: 0;
+        border-radius: 999px;
+        padding: 11px 17px;
+        background: var(--green);
+        color: white;
+        font-weight: 700;
+      }
+      .cart-count { display: grid; place-items: center; min-width: 21px; height: 21px; border-radius: 50%; background: white; color: var(--green); font-size: 12px; }
+
+      .hero {
+        display: grid;
+        grid-template-columns: 1.08fr .92fr;
+        align-items: center;
+        gap: 44px;
+        padding: 58px 0 48px;
+      }
+      .eyebrow { margin: 0 0 13px; color: var(--green); font-size: 12px; font-weight: 800; letter-spacing: 1.7px; text-transform: uppercase; }
+      h1, h2, h3, p { margin-top: 0; }
+      h1 { max-width: 560px; margin-bottom: 18px; font-family: Georgia, serif; font-size: clamp(40px, 5.2vw, 64px); font-weight: 500; letter-spacing: -2.5px; line-height: 1.03; }
+      h1 em { color: var(--green); font-weight: 500; }
+      .hero-copy { max-width: 450px; margin-bottom: 23px; color: var(--muted); font-size: 16px; line-height: 1.7; }
+      .hero-delivery { display: inline-flex; align-items: center; gap: 9px; padding: 10px 14px; border: 1px solid #dbe5d8; border-radius: 999px; background: #f0f5ec; color: var(--green); font-size: 13px; font-weight: 700; }
+      .hero-art {
+        position: relative;
+        display: grid;
+        place-items: center;
+        min-height: 285px;
+        overflow: hidden;
+        border-radius: 28px;
+        background: #e9dfc7;
+      }
+      .hero-art::before, .hero-art::after { position: absolute; content: ""; border-radius: 50%; }
+      .hero-art::before { width: 240px; height: 240px; top: -65px; right: -28px; background: #d8cba9; }
+      .hero-art::after { width: 190px; height: 190px; bottom: -95px; left: -42px; background: #d9c49a; }
+      .grain-bowl { position: relative; z-index: 1; display: grid; place-items: center; width: 220px; height: 220px; border: 12px solid #bb8b56; border-radius: 50%; background: #f6edd8; box-shadow: 0 16px 35px rgb(84 61 34 / 18%); font-size: 100px; }
+      .art-label { position: absolute; z-index: 2; right: 20px; bottom: 18px; padding: 10px 14px; border-radius: 12px; background: var(--paper); box-shadow: var(--shadow); font-family: Georgia, serif; font-size: 14px; }
+
+      .shop { padding: 24px 0 72px; }
+      .section-heading { display: flex; align-items: end; justify-content: space-between; gap: 20px; margin-bottom: 22px; }
+      .section-heading h2 { margin-bottom: 6px; font-family: Georgia, serif; font-size: 32px; font-weight: 500; letter-spacing: -.6px; }
+      .section-heading p { margin-bottom: 0; color: var(--muted); font-size: 14px; }
+      .search {
+        width: min(260px, 100%);
+        padding: 11px 14px;
+        border: 1px solid var(--line);
+        border-radius: 11px;
+        background: var(--paper);
+        color: var(--ink);
+      }
+      .filters { display: flex; flex-wrap: wrap; gap: 9px; margin-bottom: 23px; }
+      .filter-button { border: 1px solid var(--line); border-radius: 999px; padding: 9px 15px; background: transparent; color: var(--muted); font-size: 13px; font-weight: 700; }
+      .filter-button[aria-pressed="true"] { border-color: var(--green); background: var(--green); color: white; }
+      .product-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+      .product-card { overflow: hidden; border: 1px solid var(--line); border-radius: 18px; background: var(--paper); box-shadow: 0 5px 17px rgb(38 54 41 / 3%); }
+      .product-art { display: grid; place-items: center; height: 142px; background: var(--art-bg, #eee5d4); font-size: 62px; }
+      .product-content { padding: 17px; }
+      .product-meta { display: flex; justify-content: space-between; gap: 8px; margin-bottom: 9px; color: var(--muted); font-size: 11px; font-weight: 700; letter-spacing: .7px; text-transform: uppercase; }
+      .product-content h3 { margin-bottom: 5px; font-family: Georgia, serif; font-size: 19px; font-weight: 600; }
+      .product-description { min-height: 38px; margin-bottom: 14px; color: var(--muted); font-size: 13px; line-height: 1.45; }
+      .product-controls { display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 11px; }
+      .grind-field { display: grid; gap: 5px; color: var(--muted); font-size: 11px; font-weight: 700; }
+      .grind-select { width: 100%; min-width: 0; padding: 9px 8px; border: 1px solid var(--line); border-radius: 9px; background: white; color: var(--ink); font-size: 12px; }
+      .product-buy { display: grid; justify-items: end; gap: 7px; }
+      .price { font-size: 14px; font-weight: 800; }
+      .add-button { border: 0; border-radius: 9px; padding: 9px 12px; background: #edf3eb; color: var(--green); font-size: 12px; font-weight: 800; white-space: nowrap; }
+      .add-button:hover { background: #dce9d9; }
+      .empty-state { grid-column: 1 / -1; padding: 42px 15px; border: 1px dashed var(--line); border-radius: 16px; color: var(--muted); text-align: center; }
+
+      dialog { width: min(470px, calc(100% - 28px)); max-height: min(82vh, 760px); padding: 0; border: 0; border-radius: 20px; background: var(--paper); color: var(--ink); box-shadow: 0 25px 80px rgb(0 0 0 / 24%); }
+      dialog::backdrop { background: rgb(28 40 32 / 48%); backdrop-filter: blur(3px); }
+      .dialog-inner { padding: 23px; }
+      .dialog-heading { display: flex; align-items: start; justify-content: space-between; gap: 16px; margin-bottom: 19px; }
+      .dialog-heading h2 { margin-bottom: 4px; font-family: Georgia, serif; font-size: 27px; font-weight: 500; }
+      .dialog-heading p { margin-bottom: 0; color: var(--muted); font-size: 13px; }
+      .close-button { display: grid; place-items: center; width: 34px; height: 34px; border: 1px solid var(--line); border-radius: 50%; background: white; color: var(--ink); font-size: 18px; }
+      .cart-items { display: grid; gap: 12px; max-height: 42vh; overflow: auto; }
+      .cart-item { display: grid; grid-template-columns: 45px 1fr auto; align-items: center; gap: 12px; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
+      .cart-item-art { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; background: #f0eadc; font-size: 24px; }
+      .cart-item h3 { margin-bottom: 4px; font-family: Georgia, serif; font-size: 15px; }
+      .cart-item p { margin-bottom: 0; color: var(--muted); font-size: 11px; }
+      .cart-item-price { align-self: start; padding-top: 3px; font-size: 13px; font-weight: 800; }
+      .quantity { display: inline-flex; align-items: center; gap: 9px; margin-top: 8px; }
+      .quantity button { display: grid; place-items: center; width: 23px; height: 23px; border: 1px solid var(--line); border-radius: 7px; background: white; color: var(--green); font-weight: 800; }
+      .quantity span { min-width: 10px; text-align: center; font-size: 12px; font-weight: 700; }
+      .cart-empty { padding: 25px 0; color: var(--muted); text-align: center; font-size: 14px; }
+      .cart-total { display: flex; justify-content: space-between; margin: 17px 0; font-size: 15px; font-weight: 800; }
+      .primary-button { width: 100%; border: 0; border-radius: 11px; padding: 13px; background: var(--green); color: white; font-weight: 800; }
+      .primary-button:hover { background: var(--green-dark); }
+      .primary-button:disabled { cursor: not-allowed; opacity: .45; }
+      .delivery-footnote { margin: 11px 0 0; color: var(--muted); text-align: center; font-size: 11px; }
+      .checkout-fields { display: grid; gap: 13px; }
+      .checkout-fields label { display: grid; gap: 6px; font-size: 12px; font-weight: 700; }
+      .checkout-fields input { width: 100%; padding: 11px 12px; border: 1px solid var(--line); border-radius: 9px; background: white; color: var(--ink); }
+      .order-success { padding: 12px 0 4px; text-align: center; }
+      .success-icon { display: grid; place-items: center; width: 58px; height: 58px; margin: 0 auto 15px; border-radius: 50%; background: #e9f2e6; color: var(--green); font-size: 28px; }
+      .order-success h2 { margin-bottom: 8px; font-family: Georgia, serif; font-size: 26px; font-weight: 500; }
+      .order-success p { margin-bottom: 20px; color: var(--muted); font-size: 14px; line-height: 1.6; }
+      .toast { position: fixed; z-index: 5; right: 22px; bottom: 22px; padding: 12px 17px; transform: translateY(12px); border-radius: 12px; background: var(--ink); color: white; box-shadow: var(--shadow); font-size: 13px; opacity: 0; pointer-events: none; transition: .2s ease; }
+      .toast.visible { transform: translateY(0); opacity: 1; }
+      footer { padding: 19px 0 28px; border-top: 1px solid var(--line); color: var(--muted); font-size: 12px; text-align: center; }
+
+      @media (max-width: 760px) {
+        .shell { width: min(100% - 32px, 560px); }
+        .topbar { height: 66px; }
+        .header-actions { gap: 12px; }
+        .delivery-note { display: none; }
+        .hero { grid-template-columns: 1fr; gap: 27px; padding: 42px 0 28px; }
+        .hero-art { min-height: 235px; }
+        .grain-bowl { width: 178px; height: 178px; font-size: 78px; }
+        .product-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+        .product-content { padding: 13px; }
+        .product-description { min-height: 55px; }
+        .product-controls { grid-template-columns: 1fr; }
+        .product-buy { grid-template-columns: 1fr auto; justify-items: start; align-items: center; }
+      }
+      @media (max-width: 470px) {
+        .shell { width: calc(100% - 28px); }
+        .brand-name { font-size: 17px; }
+        .cart-button { padding: 10px 12px; font-size: 13px; }
+        .hero { padding-top: 34px; }
+        h1 { font-size: 43px; }
+        .section-heading { align-items: stretch; flex-direction: column; }
+        .section-heading h2 { font-size: 29px; }
+        .search { width: 100%; }
+        .product-grid { grid-template-columns: 1fr; }
+        .product-art { height: 125px; }
+        .product-description { min-height: 0; }
+        .product-controls { grid-template-columns: 1fr auto; }
+        .product-buy { display: grid; grid-template-columns: 1fr; justify-items: end; }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="shell topbar">
+      <a class="brand" href="#" aria-label="Wheat and Grain home">
+        <span class="brand-mark" aria-hidden="true">🌾</span>
+        <span class="brand-name">Wheat &amp; Grain</span>
+      </a>
+      <div class="header-actions">
+        <div class="delivery-note" aria-label="Delivery in 30 minutes">◷ <span>At your door in</span> 30 min</div>
+        <button class="cart-button" id="openCart" type="button" aria-haspopup="dialog">
+          <span aria-hidden="true">🛍</span> Basket <span class="cart-count" id="cartCount" aria-live="polite">0</span>
+        </button>
+      </div>
+    </header>
+
+    <main>
+      <section class="shell hero" aria-labelledby="heroTitle">
+        <div>
+          <p class="eyebrow">Fresh from the mill</p>
+          <h1 id="heroTitle">Good grain.<br><em>Ground your way.</em></h1>
+          <p class="hero-copy">Choose your favourite flour, pick the grind that suits your recipe, and enjoy it fresh at home.</p>
+          <div class="hero-delivery">◷ &nbsp; Quick delivery, estimated in 30 minutes</div>
+        </div>
+        <div class="hero-art" aria-label="Fresh grain ready to be milled">
+          <div class="grain-bowl" aria-hidden="true">🌾</div>
+          <div class="art-label">Milled fresh for you</div>
+        </div>
+      </section>
+
+      <section class="shell shop" aria-labelledby="shopTitle">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">The flour market</p>
+            <h2 id="shopTitle">Find your perfect flour</h2>
+            <p>Every bag is 1 kg. Choose a grind for each flour.</p>
+          </div>
+          <label>
+            <span class="sr-only" hidden>Search flours</span>
+            <input class="search" id="searchInput" type="search" placeholder="Search flours…" autocomplete="off">
+          </label>
+        </div>
+        <div class="filters" id="categoryFilters" aria-label="Filter by flour category"></div>
+        <div class="product-grid" id="productGrid" aria-live="polite"></div>
+      </section>
+    </main>
+
+    <footer class="shell">Freshly milled with care · Delivery estimates vary by location.</footer>
+
+    <dialog id="cartDialog" aria-labelledby="cartTitle">
+      <div class="dialog-inner">
+        <div class="dialog-heading">
+          <div><h2 id="cartTitle">Your basket</h2><p>Check your flours and grind choices.</p></div>
+          <button class="close-button" type="button" data-close="cartDialog" aria-label="Close basket">×</button>
+        </div>
+        <div class="cart-items" id="cartItems"></div>
+        <div class="cart-total"><span>Total</span><span id="cartTotal">₹0</span></div>
+        <button class="primary-button" id="checkoutButton" type="button" disabled>Continue to delivery</button>
+        <p class="delivery-footnote">Estimated delivery in 30 minutes · Delivery estimate may vary by location.</p>
+      </div>
+    </dialog>
+
+    <dialog id="checkoutDialog" aria-labelledby="checkoutTitle">
+      <div class="dialog-inner" id="checkoutContent">
+        <div class="dialog-heading">
+          <div><h2 id="checkoutTitle">Delivery details</h2><p>Where should we bring your fresh flour?</p></div>
+          <button class="close-button" type="button" data-close="checkoutDialog" aria-label="Close checkout">×</button>
+        </div>
+        <form id="checkoutForm" class="checkout-fields">
+          <label>Your name<input name="name" autocomplete="name" required maxlength="80" placeholder="e.g. Asha Patel"></label>
+          <label>Phone number<input name="phone" type="tel" autocomplete="tel" required maxlength="20" placeholder="Your contact number"></label>
+          <label>Delivery address<input name="address" autocomplete="street-address" required maxlength="180" placeholder="House / flat, street, area"></label>
+          <button class="primary-button" type="submit">Place demo order · <span id="checkoutTotal">₹0</span></button>
+        </form>
+        <p class="delivery-footnote">This storefront demo does not process payment or dispatch real orders.</p>
+      </div>
+    </dialog>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script>
+      const products = [
+        { id: "whole-wheat", name: "Stoneground Atta", category: "Wheat", price: 78, emoji: "🌾", bg: "#eee4d0", description: "Hearty whole wheat with a naturally nutty flavour." },
+        { id: "durum", name: "Golden Durum", category: "Wheat", price: 92, emoji: "🌽", bg: "#f2e5c6", description: "Golden, protein-rich wheat for pasta and breads." },
+        { id: "ragi", name: "Ragi Flour", category: "Millets", price: 86, emoji: "🫘", bg: "#eadbd0", description: "Earthy finger millet, full of wholesome goodness." },
+        { id: "bajra", name: "Pearl Millet", category: "Millets", price: 72, emoji: "🌱", bg: "#e7e6cd", description: "A rustic millet flour for nourishing everyday meals." },
+        { id: "rice", name: "Red Rice Flour", category: "Rice", price: 98, emoji: "🍚", bg: "#f0ded5", description: "A gently sweet flour with a delicate, smooth texture." },
+        { id: "chickpea", name: "Chickpea Besan", category: "Pulses", price: 84, emoji: "🟡", bg: "#f1e6c8", description: "A versatile, protein-packed favourite for your kitchen." }
+      ];
+      const grinds = ["High", "Medium", "Fine", "Extra fine"];
+      const categories = ["All flours", ...new Set(products.map((product) => product.category))];
+      const cart = new Map();
+      let activeCategory = "All flours";
+      let toastTimer;
+      const productGrid = document.querySelector("#productGrid");
+      const categoryFilters = document.querySelector("#categoryFilters");
+      const cartDialog = document.querySelector("#cartDialog");
+      const checkoutDialog = document.querySelector("#checkoutDialog");
+      const rupees = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 });
+
+      function renderFilters() {
+        categoryFilters.innerHTML = categories.map((category) =>
+          `<button class="filter-button" type="button" data-category="${category}" aria-pressed="${category === activeCategory}">${category}</button>`
+        ).join("");
+      }
+
+      function renderProducts() {
+        const search = document.querySelector("#searchInput").value.trim().toLowerCase();
+        const visible = products.filter((product) =>
+          (activeCategory === "All flours" || product.category === activeCategory) &&
+          `${product.name} ${product.category} ${product.description}`.toLowerCase().includes(search)
+        );
+        productGrid.innerHTML = visible.length ? visible.map((product) => `
+          <article class="product-card">
+            <div class="product-art" style="--art-bg:${product.bg}" aria-hidden="true">${product.emoji}</div>
+            <div class="product-content">
+              <div class="product-meta"><span>${product.category}</span><span>1 kg bag</span></div>
+              <h3>${product.name}</h3>
+              <p class="product-description">${product.description}</p>
+              <div class="product-controls">
+                <label class="grind-field">Choose grind
+                  <select class="grind-select" aria-label="Grind for ${product.name}" data-grind="${product.id}">
+                    ${grinds.map((grind) => `<option value="${grind}"${grind === "Medium" ? " selected" : ""}>${grind}</option>`).join("")}
+                  </select>
+                </label>
+                <div class="product-buy"><span class="price">${rupees.format(product.price)} <small>/ kg</small></span>
+                  <button class="add-button" type="button" data-add="${product.id}">＋ Add</button>
+                </div>
+              </div>
+            </div>
+          </article>`).join("") : '<p class="empty-state">No flours found. Try another search or category.</p>';
+      }
+
+      function cartQuantity() {
+        return [...cart.values()].reduce((total, item) => total + item.quantity, 0);
+      }
+
+      function cartTotal() {
+        return [...cart.values()].reduce((total, item) => total + item.product.price * item.quantity, 0);
+      }
+
+      function renderCart() {
+        const items = [...cart.values()];
+        document.querySelector("#cartCount").textContent = cartQuantity();
+        document.querySelector("#cartItems").innerHTML = items.length ? items.map((item) => `
+          <div class="cart-item">
+            <div class="cart-item-art" aria-hidden="true">${item.product.emoji}</div>
+            <div><h3>${item.product.name}</h3><p>${item.grind} grind · 1 kg bag</p>
+              <div class="quantity" aria-label="Quantity for ${item.product.name}, ${item.grind} grind">
+                <button type="button" data-quantity="-1" data-key="${item.key}" aria-label="Remove one ${item.product.name}">−</button>
+                <span>${item.quantity}</span>
+                <button type="button" data-quantity="1" data-key="${item.key}" aria-label="Add one ${item.product.name}">＋</button>
+              </div>
+            </div>
+            <span class="cart-item-price">${rupees.format(item.product.price * item.quantity)}</span>
+          </div>`).join("") : '<div class="cart-empty">Your basket is empty.<br>Choose a flour to get started.</div>';
+        document.querySelector("#cartTotal").textContent = rupees.format(cartTotal());
+        const checkoutTotal = document.querySelector("#checkoutTotal");
+        if (checkoutTotal) checkoutTotal.textContent = rupees.format(cartTotal());
+        document.querySelector("#checkoutButton").disabled = items.length === 0;
+      }
+
+      function showToast(message) {
+        const toast = document.querySelector("#toast");
+        toast.textContent = message;
+        toast.classList.add("visible");
+        window.clearTimeout(toastTimer);
+        toastTimer = window.setTimeout(() => toast.classList.remove("visible"), 2200);
+      }
+
+      categoryFilters.addEventListener("click", (event) => {
+        const button = event.target.closest("[data-category]");
+        if (!button) return;
+        activeCategory = button.dataset.category;
+        renderFilters();
+        renderProducts();
+      });
+
+      document.querySelector("#searchInput").addEventListener("input", renderProducts);
+      productGrid.addEventListener("click", (event) => {
+        const button = event.target.closest("[data-add]");
+        if (!button) return;
+        const product = products.find((item) => item.id === button.dataset.add);
+        const grind = productGrid.querySelector(`[data-grind="${product.id}"]`).value;
+        const key = `${product.id}:${grind}`;
+        const item = cart.get(key) || { key, product, grind, quantity: 0 };
+        item.quantity += 1;
+        cart.set(key, item);
+        renderCart();
+        showToast(`${product.name} added · ${grind} grind`);
+      });
+
+      document.querySelector("#openCart").addEventListener("click", () => {
+        renderCart();
+        cartDialog.showModal();
+      });
+      document.querySelector("#cartItems").addEventListener("click", (event) => {
+        const button = event.target.closest("[data-quantity]");
+        if (!button) return;
+        const item = cart.get(button.dataset.key);
+        if (!item) return;
+        item.quantity += Number(button.dataset.quantity);
+        if (item.quantity <= 0) cart.delete(button.dataset.key);
+        renderCart();
+      });
+      document.querySelector("#checkoutButton").addEventListener("click", () => {
+        if (cart.size === 0) return;
+        cartDialog.close();
+        checkoutDialog.showModal();
+      });
+      document.querySelectorAll("[data-close]").forEach((button) => {
+        button.addEventListener("click", () => document.getElementById(button.dataset.close).close());
+      });
+      document.querySelector("#checkoutForm").addEventListener("submit", (event) => {
+        event.preventDefault();
+        if (!event.currentTarget.reportValidity() || cart.size === 0) return;
+        document.querySelector("#checkoutContent").innerHTML = `
+          <div class="order-success">
+            <div class="success-icon" aria-hidden="true">✓</div>
+            <h2 id="checkoutTitle">Demo order received!</h2>
+            <p>Your flour choices are ready in this demo. A real store would confirm your delivery details and 30-minute estimate here.</p>
+            <button class="primary-button" type="button" id="doneButton">Back to flours</button>
+          </div>`;
+        cart.clear();
+        renderCart();
+        document.querySelector("#doneButton").addEventListener("click", () => checkoutDialog.close());
+      });
+
+      renderFilters();
+      renderProducts();
+      renderCart();
+    </script>
+  </body>
+</html>
