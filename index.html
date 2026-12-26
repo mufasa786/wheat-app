@@ -343,7 +343,8 @@
             <span class="cart-item-price">${rupees.format(item.product.price * item.quantity)}</span>
           </div>`).join("") : '<div class="cart-empty">Your basket is empty.<br>Choose a flour to get started.</div>';
         document.querySelector("#cartTotal").textContent = rupees.format(cartTotal());
-        document.querySelector("#checkoutTotal").textContent = rupees.format(cartTotal());
+        const checkoutTotal = document.querySelector("#checkoutTotal");
+        if (checkoutTotal) checkoutTotal.textContent = rupees.format(cartTotal());
         document.querySelector("#checkoutButton").disabled = items.length === 0;
       }
 
