@@ -18,6 +18,13 @@ A responsive flour storefront and full-stack portfolio demo. Customers can brows
 - View recent demo orders and update order status.
 - Admin API routes require the `X-Admin-Key` header.
 
+### Customer accounts
+- Create an account with name, email and password, or sign in to an existing account.
+- Passwords are stored as salted PBKDF2-HMAC-SHA256 hashes.
+- A signed, HTTP-only session cookie keeps the customer signed in.
+- Signed-in customers can view their own order history; order details are scoped to the account.
+- Checkout is connected to an account when the customer is signed in.
+
 ### Backend
 - FastAPI JSON API.
 - SQLite persistence for products, stock, orders and order items.
@@ -54,14 +61,6 @@ Use Python 3.10 or newer.
 3. Configure an admin key:
 
    ```bash
-   # macOS / Linux
-   export ADMIN_API_KEY="choose-a-long-random-demo-key"
-   # Windows PowerShell
-   $env:ADMIN_API_KEY="choose-a-long-random-demo-key"
-   ```
-
-   The admin dashboard is available at `/admin.html`. Enter the same key in the admin access form.
-
 4. Start the application from the repository root:
 
    ```bash
@@ -88,8 +87,13 @@ pytest -q
 |---|---|---|
 | GET | `/api/health` | Health check |
 | GET | `/api/products` | Active catalogue |
+| POST | `/api/auth/register` | Create a customer account |
+| POST | `/api/auth/login` | Sign in |
+| POST | `/api/auth/logout` | Sign out |
+| GET | `/api/auth/me` | Current session |
 | POST | `/api/orders` | Create a demo order |
-| GET | `/api/orders/{order_id}` | Read an order |
+| GET | `/api/account/orders` | Signed-in customer order history |
+| GET | `/api/orders/{order_id}` | Read an order owned by the signed-in customer |
 | GET | `/api/admin/summary` | Admin metrics |
 | GET | `/api/admin/products` | Catalogue and stock |
 | PATCH | `/api/admin/products/{product_id}` | Update price or stock |
@@ -103,4 +107,6 @@ Admin API requests must include `X-Admin-Key: <ADMIN_API_KEY>`.
 - Payments are simulated. No real money is collected and no payment provider is connected.
 - The admin shared key is a learning/demo access gate, not production-grade authentication or role-based access control.
 - The 30-minute estimate is not calculated from a live delivery network and is not a delivery promise.
-- This project is not configured for production handling of personal data. Before a real launch, add proper authentication, secrets management, rate limiting, audit logs, payment-provider verification, HTTPS, database backups, privacy/legal notices, and delivery-area/ETA logic.
+- Customer authentication is implemented for demonstration, but the default development `SESSION_SECRET` must be replaced for any hosted deployment.
+- SQLite is suitable for local development only. Serverless hosting uses ephemeral filesystems; use a managed persistent PostgreSQL database before relying on hosted customer accounts or order history.
+- This project is not configured for production handling of personal data. Before a real launch, add email verification, password reset, rate limiting, audit logs, payment-provider verification, HTTPS, database backups, privacy/legal notices, and delivery-area/ETA logic.
