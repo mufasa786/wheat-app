@@ -187,7 +187,16 @@
         .product-controls { grid-template-columns: 1fr auto; }
         .product-buy { display: grid; grid-template-columns: 1fr; justify-items: end; }
       }
-    </style>
+    
+      .admin-link { color: var(--green); font-size: 12px; font-weight: 700; text-decoration: none; }
+      .admin-link:hover { text-decoration: underline; }
+      .checkout-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+      .checkout-fields select { width: 100%; padding: 12px 13px; border: 1px solid var(--line); border-radius: 10px; background: white; color: var(--ink); }
+      .order-reference { display: flex; justify-content: space-between; gap: 12px; margin: 12px 0; padding: 12px; background: var(--cream); border-radius: 9px; font-size: 13px; }
+      .order-reference span { color: var(--muted); }
+      .order-reference strong { text-align: right; }
+      @media (max-width: 760px) { .admin-link { display: none; } }
+</style>
   </head>
   <body>
     <header class="shell topbar">
@@ -196,6 +205,7 @@
         <span class="brand-name">Wheat &amp; Grain</span>
       </a>
       <div class="header-actions">
+        <a class="admin-link" href="/admin.html">Admin demo ↗</a>
         <div class="delivery-note" aria-label="Delivery in 30 minutes">◷ <span>At your door in</span> 30 min</div>
         <button class="cart-button" id="openCart" type="button" aria-haspopup="dialog">
           <span aria-hidden="true">🛍</span> Basket <span class="cart-count" id="cartCount" aria-live="polite">0</span>
@@ -259,9 +269,24 @@
           <label>Your name<input name="name" autocomplete="name" required maxlength="80" placeholder="e.g. Asha Patel"></label>
           <label>Phone number<input name="phone" type="tel" autocomplete="tel" required maxlength="20" placeholder="Your contact number"></label>
           <label>Delivery address<input name="address" autocomplete="street-address" required maxlength="180" placeholder="House / flat, street, area"></label>
+          <div class="checkout-row">
+            <label>City<input name="city" required maxlength="80" placeholder="e.g. Pune"></label>
+            <label>PIN code<input name="pin" inputmode="numeric" pattern="[0-9]{6}" required placeholder="6 digits"></label>
+          </div>
+          <label>Demo payment method
+            <select name="payment_method" required>
+              <option>Demo UPI</option><option>Demo Card</option><option>Cash on delivery</option>
+            </select>
+          </label>
+          <label>Simulated payment outcome
+            <select name="simulated_payment_result" required>
+              <option value="success">Successful payment</option>
+              <option value="failed">Failed payment (test)</option>
+            </select>
+          </label>
           <button class="primary-button" type="submit">Place demo order · <span id="checkoutTotal">₹0</span></button>
         </form>
-        <p class="delivery-footnote">This storefront demo does not process payment or dispatch real orders.</p>
+        <p class="delivery-footnote">Portfolio demo only. No real payment is collected. Delivery is an illustrative 30-minute estimate.</p>
       </div>
     </dialog>
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -414,9 +439,80 @@
         document.querySelector("#doneButton").addEventListener("click", () => checkoutDialog.close());
       });
 
-      renderFilters();
-      renderProducts();
-      renderCart();
+      async function loadProducts() {
+        try {
+          const response = await fetch("/api/products");
+          if (!response.ok) throw new Error("API response was not successful");
+          const data = await response.json();
+          if (Array.isArray(data) && data.length) {
+            products.splice(0, products.length, ...data);
+            categories.splice(0, categories.length, "All flours", ...new Set(products.map((product) => product.category)));
+          }
+        } catch (error) {
+          showToast("API unavailable — start the backend to load live demo data.");
+        }
+        renderFilters();
+        renderProducts();
+        renderCart();
+      }
+
+      document.querySelector("#checkoutForm").addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const form = event.currentTarget;
+        if (!form.reportValidity() || cart.size === 0) return;
+        const fields = new FormData(form);
+        const payload = {
+          name: fields.get("name"),
+          phone: fields.get("phone"),
+          address: fields.get("address"),
+          city: fields.get("city"),
+          pin: fields.get("pin"),
+          payment_method: fields.get("payment_method"),
+          simulated_payment_result: fields.get("simulated_payment_result"),
+          items: [...cart.values()].map((item) => ({
+            product_id: item.product.id,
+            grind: item.grind,
+            quantity: item.quantity
+          }))
+        };
+        const submitButton = form.querySelector('button[type="submit"]');
+        submitButton.disabled = true;
+        submitButton.textContent = "Submitting demo order…";
+        try {
+          const response = await fetch("/api/orders", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+          });
+          const result = await response.json();
+          if (!response.ok) throw new Error(result.detail || "Unable to place the demo order.");
+          const completed = result.payment_status !== "failed";
+          document.querySelector("#checkoutContent").innerHTML = `
+            <div class="order-success">
+              <div class="success-icon" aria-hidden="true">${completed ? "✓" : "!"}</div>
+              <h2 id="checkoutTitle">${completed ? "Demo order received!" : "Demo payment not completed"}</h2>
+              <p>${result.message}</p>
+              <div class="order-reference"><span>Order reference</span><strong>${result.order_id}</strong></div>
+              <div class="order-reference"><span>Estimated delivery</span><strong>${result.delivery_eta_minutes} minutes</strong></div>
+              <div class="order-reference"><span>Order total</span><strong>${rupees.format(result.subtotal)}</strong></div>
+              <button class="primary-button" type="button" id="doneButton">${completed ? "Back to flours" : "Back to basket"}</button>
+            </div>`;
+          if (completed) {
+            cart.clear();
+            renderCart();
+          }
+          document.querySelector("#doneButton").addEventListener("click", () => checkoutDialog.close());
+        } catch (error) {
+          showToast(error.message || "Something went wrong. Please try again.");
+        } finally {
+          if (form.isConnected) {
+            submitButton.disabled = false;
+            submitButton.innerHTML = 'Place demo order · <span id="checkoutTotal">' + rupees.format(cartTotal()) + '</span>';
+          }
+        }
+      });
+
+      loadProducts();
     </script>
   </body>
 </html>
