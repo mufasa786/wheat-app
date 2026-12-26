@@ -40,27 +40,27 @@ async function loadDashboard() {
       metric("Paid demo revenue", "₹" + Number(summary.paid_revenue).toLocaleString("en-IN")),
       metric("Low-stock products", summary.low_stock_products)
     ].join("");
-    document.querySelector("#productRows").innerHTML = products.map((product) => \`
-      <tr data-product="\${escapeHtml(product.id)}">
-        <td><strong>\${escapeHtml(product.emoji)} \${escapeHtml(product.name)}</strong><small>\${escapeHtml(product.id)}</small></td>
-        <td>\${escapeHtml(product.category)}</td>
-        <td><input class="table-input" type="number" min="0" step="1" value="\${product.price}" data-field="price" aria-label="Price for \${escapeHtml(product.name)}"></td>
-        <td><input class="table-input" type="number" min="0" step="1" value="\${product.stock}" data-field="stock" aria-label="Stock for \${escapeHtml(product.name)}"></td>
-        <td><button class="save-button" data-save-product="\${escapeHtml(product.id)}">Save</button></td>
-      </tr>\`).join("");
-    document.querySelector("#orderList").innerHTML = orders.length ? orders.map((order) => \`
-      <article class="order-card" data-order="\${escapeHtml(order.id)}">
-        <div><h3>\${escapeHtml(order.customer_name)} · \${escapeHtml(order.id)}</h3>
-          <span class="status">\${escapeHtml(order.payment_status)} · \${escapeHtml(order.status)}</span>
-          <p>\${escapeHtml(order.address)}, \${escapeHtml(order.city)} — \${escapeHtml(order.pin)}<br>\${escapeHtml(order.phone)}</p>
-          <p>\${(order.items || []).map((item) => escapeHtml(item.product_name) + " / " + escapeHtml(item.grind) + " × " + item.quantity).join(" · ")}</p>
+    document.querySelector("#productRows").innerHTML = products.map((product) => `
+      <tr data-product="${escapeHtml(product.id)}">
+        <td><strong>${escapeHtml(product.emoji)} ${escapeHtml(product.name)}</strong><small>${escapeHtml(product.id)}</small></td>
+        <td>${escapeHtml(product.category)}</td>
+        <td><input class="table-input" type="number" min="0" step="1" value="${product.price}" data-field="price" aria-label="Price for ${escapeHtml(product.name)}"></td>
+        <td><input class="table-input" type="number" min="0" step="1" value="${product.stock}" data-field="stock" aria-label="Stock for ${escapeHtml(product.name)}"></td>
+        <td><button class="save-button" data-save-product="${escapeHtml(product.id)}">Save</button></td>
+      </tr>`).join("");
+    document.querySelector("#orderList").innerHTML = orders.length ? orders.map((order) => `
+      <article class="order-card" data-order="${escapeHtml(order.id)}">
+        <div><h3>${escapeHtml(order.customer_name)} · ${escapeHtml(order.id)}</h3>
+          <span class="status">${escapeHtml(order.payment_status)} · ${escapeHtml(order.status)}</span>
+          <p>${escapeHtml(order.address)}, ${escapeHtml(order.city)} — ${escapeHtml(order.pin)}<br>${escapeHtml(order.phone)}</p>
+          <p>${(order.items || []).map((item) => escapeHtml(item.product_name) + " / " + escapeHtml(item.grind) + " × " + item.quantity).join(" · ")}</p>
         </div>
-        <div class="order-side"><strong>₹\${Number(order.subtotal).toLocaleString("en-IN")}</strong>
-          <select data-order-status aria-label="Update status for \${escapeHtml(order.id)}">
-            \${statuses.map((status) => '<option value="' + status + '"' + (status === order.status ? " selected" : "") + ">" + status.replaceAll("_", " ") + "</option>").join("")}
+        <div class="order-side"><strong>₹${Number(order.subtotal).toLocaleString("en-IN")}</strong>
+          <select data-order-status aria-label="Update status for ${escapeHtml(order.id)}">
+            ${statuses.map((status) => '<option value="' + status + '"' + (status === order.status ? " selected" : "") + ">" + status.replaceAll("_", " ") + "</option>").join("")}
           </select>
         </div>
-      </article>\`).join("") : '<p class="muted">No demo orders yet. Place an order from the storefront to see it here.</p>';
+      </article>`).join("") : '<p class="muted">No demo orders yet. Place an order from the storefront to see it here.</p>';
     document.querySelector("#lastUpdated").textContent = "Updated " + new Date().toLocaleTimeString();
     authError.textContent = "";
     authCard.hidden = true;
