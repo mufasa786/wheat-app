@@ -331,8 +331,8 @@ def update_product(product_id: str, changes: ProductUpdate, _: None = Depends(re
 
 @app.post("/api/orders", status_code=201)
 def create_order(order: OrderCreate, request: Request) -> dict:
-    current_user = get_current_user(request)
-    user_id = current_user["id"] if current_user else None
+    current_user = require_user(request)
+    user_id = current_user["id"]
     order_id = f"WG-{uuid.uuid4().hex[:8].upper()}"
     now = datetime.now(timezone.utc)
     subtotal = 0
