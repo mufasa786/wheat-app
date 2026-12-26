@@ -424,21 +424,6 @@
       document.querySelectorAll("[data-close]").forEach((button) => {
         button.addEventListener("click", () => document.getElementById(button.dataset.close).close());
       });
-      document.querySelector("#checkoutForm").addEventListener("submit", (event) => {
-        event.preventDefault();
-        if (!event.currentTarget.reportValidity() || cart.size === 0) return;
-        document.querySelector("#checkoutContent").innerHTML = `
-          <div class="order-success">
-            <div class="success-icon" aria-hidden="true">✓</div>
-            <h2 id="checkoutTitle">Demo order received!</h2>
-            <p>Your flour choices are ready in this demo. A real store would confirm your delivery details and 30-minute estimate here.</p>
-            <button class="primary-button" type="button" id="doneButton">Back to flours</button>
-          </div>`;
-        cart.clear();
-        renderCart();
-        document.querySelector("#doneButton").addEventListener("click", () => checkoutDialog.close());
-      });
-
       async function loadProducts() {
         try {
           const response = await fetch("/api/products");
