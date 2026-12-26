@@ -22,12 +22,28 @@ DB_PATH = Path(os.getenv("DATABASE_PATH", ROOT / "backend" / "data" / "store.db"
 DELIVERY_MINUTES = 30
 
 SEED_PRODUCTS = [
-    ("whole-wheat", "Stoneground Atta", "Wheat", 78, "🌾", "#eee4d0", "Hearty whole wheat with a naturally nutty flavour.", 40),
-    ("durum", "Golden Durum", "Wheat", 92, "🌽", "#f2e5c6", "Golden, protein-rich wheat for pasta and breads.", 24),
-    ("ragi", "Ragi Flour", "Millets", 86, "🫘", "#eadbd0", "Earthy finger millet, full of wholesome goodness.", 30),
-    ("bajra", "Pearl Millet", "Millets", 72, "🌱", "#e7e6cd", "A rustic millet flour for nourishing everyday meals.", 28),
-    ("rice", "Red Rice Flour", "Rice", 98, "🍚", "#f0ded5", "A gently sweet flour with a delicate, smooth texture.", 18),
-    ("chickpea", "Chickpea Besan", "Pulses", 84, "🟡", "#f1e6c8", "A versatile, protein-packed favourite for your kitchen.", 35),
+    ("whole-wheat", "Stoneground Whole Wheat Atta", "Wheat", 78, "🌾", "#eee4d0", "Everyday gehun atta for soft rotis, chapatis and parathas.", 40),
+    ("durum", "Golden Durum Wheat Flour", "Wheat", 92, "🌽", "#f2e5c6", "Golden durum wheat flour for breads, pasta and hearty bakes.", 24),
+    ("rice-white", "Traditional White Rice Flour", "Rice", 90, "🍚", "#f2eee3", "Fine-textured rice flour for idiyappam, dosa, snacks and batters.", 25),
+    ("rice-red", "Red Rice Flour", "Rice", 98, "🍚", "#f0ded5", "Nutty red rice flour for regional dishes, porridge and baking.", 18),
+    ("rice-brown", "Brown Rice Flour", "Rice", 96, "🍚", "#e8d9c5", "Whole-grain brown rice flour for rotis, pancakes and baking.", 18),
+    ("maize", "Makki Atta (Maize Flour)", "Other Cereals", 72, "🌽", "#f4e5b7", "Classic maize flour for makki ki roti and savoury preparations.", 28),
+    ("barley", "Jau (Barley) Flour", "Other Cereals", 88, "🌾", "#e8dfc8", "Traditional barley flour for sattu blends, rotis and porridges.", 20),
+    ("oats", "Oat Flour", "Other Cereals", 115, "🥣", "#eee6d8", "Mild oat flour for breakfast, pancakes and home baking.", 16),
+    ("jowar", "Jowar (Sorghum) Flour", "Millets", 78, "🌱", "#e8e6d2", "A Maharashtra and Deccan favourite for bhakri and everyday meals.", 30),
+    ("bajra", "Bajra (Pearl Millet) Flour", "Millets", 72, "🌱", "#e7e6cd", "Rustic pearl millet flour for bajra rotla, roti and khichdi.", 28),
+    ("ragi", "Ragi (Finger Millet) Flour", "Millets", 86, "🫘", "#eadbd0", "Earthy nachni flour for ragi dosa, porridge, bhakri and baking.", 30),
+    ("foxtail", "Kangni (Foxtail Millet) Flour", "Millets", 105, "🌾", "#e9e1c8", "Foxtail millet flour for regional rotis, dosa and savoury recipes.", 15),
+    ("little-millet", "Kutki (Little Millet) Flour", "Millets", 105, "🌾", "#e6e3cf", "Little millet flour for traditional meals and gluten-free recipes.", 15),
+    ("kodo", "Kodo Millet Flour", "Millets", 108, "🌾", "#e6ddc8", "Kodo millet flour for bhakri, dosa and everyday grain variety.", 14),
+    ("barnyard", "Sawa (Barnyard Millet) Flour", "Millets", 108, "🌾", "#e8e4d3", "Barnyard millet flour, also known as jhangora or sanwa in different regions.", 14),
+    ("proso", "Cheena (Proso Millet) Flour", "Millets", 105, "🌾", "#e8e2c9", "Proso millet flour for porridge, flatbreads and regional recipes.", 14),
+    ("browntop", "Korale (Browntop Millet) Flour", "Millets", 110, "🌾", "#e4ddca", "Traditional browntop millet flour for millet-based meals.", 12),
+    ("buckwheat", "Kuttu (Buckwheat) Flour", "Pseudocereals", 130, "🌰", "#eadfce", "Buckwheat flour commonly used in vrat recipes, rotis and pancakes.", 14),
+    ("amaranth", "Rajgira (Amaranth) Flour", "Pseudocereals", 125, "🌿", "#e9dfd2", "Amaranth flour for vrat puri, laddoo, thalipeeth and baking.", 14),
+    ("chickpea", "Besan (Chickpea Flour)", "Pulses & Legumes", 84, "🟡", "#f1e6c8", "Classic chana besan for pakoras, chilla, kadhi and batters.", 35),
+    ("moong", "Moong Dal Flour", "Pulses & Legumes", 105, "🟢", "#e5e8cf", "Mung bean flour for chilla, savoury pancakes and snacks.", 16),
+    ("urad", "Urad Dal Flour", "Pulses & Legumes", 110, "⚪", "#e8e2d7", "Black gram flour for traditional batters, papad and snacks.", 16),
 ]
 
 app = FastAPI(
@@ -110,14 +126,14 @@ def init_db() -> None:
         if "user_id" not in order_columns:
             db.execute("ALTER TABLE orders ADD COLUMN user_id TEXT REFERENCES users(id) ON DELETE SET NULL")
 
-        count = db.execute("SELECT COUNT(*) FROM products").fetchone()[0]
-        if count == 0:
-            db.executemany(
-                """INSERT INTO products
-                (id, name, category, price, emoji, bg, description, stock)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?)""",
-                SEED_PRODUCTS,
-            )
+        # Insert any catalogue additions without overwriting stock or admin edits
+        # already saved for existing products.
+        db.executemany(
+            """INSERT OR IGNORE INTO products
+            (id, name, category, price, emoji, bg, description, stock)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?)""",
+            SEED_PRODUCTS,
+        )
         db.commit()
 
 
@@ -150,7 +166,7 @@ def product_dict(row: sqlite3.Row) -> dict:
 
 class OrderItemIn(BaseModel):
     product_id: str
-    grind: Literal["Coarse", "Medium", "Fine", "Extra fine"]
+    grind: Literal["Medium", "Fine", "Extra Fine"]
     quantity: int = Field(ge=1, le=20)
 
 
