@@ -401,9 +401,11 @@ def create_order(order: OrderCreate, request: Request) -> dict:
 
 
 @app.get("/api/orders/{order_id}")
-def get_order(order_id: str) -> dict:
+def get_order(order_id: str, user: dict = Depends(require_user)) -> dict:
     with closing(connect()) as db:
-        order = db.execute("SELECT * FROM orders WHERE id = ?", (order_id,)).fetchone()
+        order = db.execute(
+            "SELECT * FROM orders WHERE id = ? AND user_id = ?", (order_id, user["id"])
+        ).fetchone()
         if order is None:
             raise HTTPException(status_code=404, detail="Order not found.")
         items = db.execute("SELECT * FROM order_items WHERE order_id = ?", (order_id,)).fetchall()
