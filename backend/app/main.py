@@ -124,7 +124,7 @@ def product_dict(row: sqlite3.Row) -> dict:
 
 class OrderItemIn(BaseModel):
     product_id: str
-    grind: Literal["High", "Medium", "Fine", "Extra fine"]
+    grind: Literal["Coarse", "Medium", "Fine", "Extra fine"]
     quantity: int = Field(ge=1, le=20)
 
 
