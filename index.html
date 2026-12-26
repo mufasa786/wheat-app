@@ -373,6 +373,107 @@
       const cartDialog = document.querySelector("#cartDialog");
       const checkoutDialog = document.querySelector("#checkoutDialog");
       const rupees = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 });
+      const accountDialog = document.querySelector("#accountDialog");
+      let currentUser = null;
+      let checkoutAfterAuth = false;
+
+      function escapeHtml(value) {
+        const map = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
+        return String(value ?? "").replace(/[&<>"']/g, (character) => map[character]);
+      }
+
+      function renderAccount() {
+        document.querySelector("#accountButton").textContent = currentUser
+          ? "Hi, " + currentUser.name.split(" ")[0]
+          : "Sign in";
+        document.querySelector("#accountSignedOut").hidden = Boolean(currentUser);
+        document.querySelector("#accountSignedIn").hidden = !currentUser;
+        if (currentUser) {
+          document.querySelector("#accountGreeting").textContent = "Welcome, " + currentUser.name;
+          document.querySelector("#accountEmail").textContent = currentUser.email;
+        }
+      }
+
+      function setAccountMode(mode) {
+        document.querySelector("#loginForm").hidden = mode !== "login";
+        document.querySelector("#registerForm").hidden = mode !== "register";
+        document.querySelector("#loginMode").classList.toggle("active", mode === "login");
+        document.querySelector("#registerMode").classList.toggle("active", mode === "register");
+        document.querySelector("#loginMode").setAttribute("aria-selected", String(mode === "login"));
+        document.querySelector("#registerMode").setAttribute("aria-selected", String(mode === "register"));
+        document.querySelector("#accountMessage").textContent = "";
+      }
+
+      async function refreshAccount() {
+        try {
+          const response = await fetch("/api/auth/me");
+          const data = await response.json();
+          currentUser = data.authenticated ? data.user : null;
+        } catch (error) {
+          currentUser = null;
+        }
+        renderAccount();
+      }
+
+      async function loadOrderHistory() {
+        const list = document.querySelector("#historyList");
+        list.innerHTML = '<p class="history-empty">Loading your orders…</p>';
+        document.querySelector("#orderHistory").hidden = false;
+        try {
+          const response = await fetch("/api/account/orders");
+          const data = await response.json();
+          if (!response.ok) throw new Error(data.detail || "Unable to load your orders.");
+          if (!data.length) {
+            list.innerHTML = '<p class="history-empty">No orders yet. Your completed demo checkouts will appear here.</p>';
+            return;
+          }
+          list.innerHTML = data.map((order) => {
+            const items = (order.items || []).map((item) =>
+              escapeHtml(item.product_name) + " · " + escapeHtml(item.grind) + " × " + item.quantity
+            ).join("<br>");
+            return '<article class="history-card"><div class="history-card-head"><span>' +
+              escapeHtml(order.id) + '</span><span>₹' + Number(order.subtotal).toLocaleString("en-IN") +
+              '</span></div><p>' + items + '<br>' + escapeHtml(String(order.status).replaceAll("_", " ")) +
+              ' · ' + escapeHtml(order.payment_status) + '<br>' +
+              new Date(order.created_at).toLocaleString() + ' · ETA shown: ' +
+              Number(order.delivery_eta_minutes) + ' min</p></article>';
+          }).join("");
+        } catch (error) {
+          list.innerHTML = '<p class="history-empty">' + escapeHtml(error.message) + '</p>';
+        }
+      }
+
+      async function submitAccountForm(form, endpoint) {
+        const message = document.querySelector("#accountMessage");
+        const submit = form.querySelector('button[type="submit"]');
+        submit.disabled = true;
+        message.textContent = "";
+        try {
+          const payload = Object.fromEntries(new FormData(form).entries());
+          const response = await fetch(endpoint, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+          });
+          const data = await response.json();
+          if (!response.ok) throw new Error(data.detail || "Unable to access your account.");
+          currentUser = data;
+          form.reset();
+          document.querySelector("#orderHistory").hidden = true;
+          renderAccount();
+          showToast("Signed in successfully.");
+          if (checkoutAfterAuth) {
+            checkoutAfterAuth = false;
+            accountDialog.close();
+            document.querySelector('input[name="name"]').value = currentUser.name;
+            checkoutDialog.showModal();
+          }
+        } catch (error) {
+          message.textContent = error.message;
+        } finally {
+          submit.disabled = false;
+        }
+      }
 
       function renderFilters() {
         categoryFilters.innerHTML = categories.map((category) =>
@@ -470,6 +571,32 @@
         renderCart();
         cartDialog.showModal();
       });
+      document.querySelector("#accountButton").addEventListener("click", async () => {
+        await refreshAccount();
+        if (!currentUser) setAccountMode("login");
+        accountDialog.showModal();
+      });
+      document.querySelector("#loginMode").addEventListener("click", () => setAccountMode("login"));
+      document.querySelector("#registerMode").addEventListener("click", () => setAccountMode("register"));
+      document.querySelector("#loginForm").addEventListener("submit", (event) => {
+        event.preventDefault();
+        submitAccountForm(event.currentTarget, "/api/auth/login");
+      });
+      document.querySelector("#registerForm").addEventListener("submit", (event) => {
+        event.preventDefault();
+        submitAccountForm(event.currentTarget, "/api/auth/register");
+      });
+      document.querySelector("#showOrderHistory").addEventListener("click", loadOrderHistory);
+      document.querySelector("#refreshHistory").addEventListener("click", loadOrderHistory);
+      document.querySelector("#logoutButton").addEventListener("click", async () => {
+        await fetch("/api/auth/logout", { method: "POST" });
+        currentUser = null;
+        document.querySelector("#orderHistory").hidden = true;
+        renderAccount();
+        accountDialog.close();
+        showToast("You have been signed out.");
+      });
+
       document.querySelector("#cartItems").addEventListener("click", (event) => {
         const button = event.target.closest("[data-quantity]");
         if (!button) return;
@@ -482,6 +609,14 @@
       document.querySelector("#checkoutButton").addEventListener("click", () => {
         if (cart.size === 0) return;
         cartDialog.close();
+        if (!currentUser) {
+          checkoutAfterAuth = true;
+          setAccountMode("login");
+          accountDialog.showModal();
+          showToast("Sign in or create an account before checkout.");
+          return;
+        }
+        document.querySelector('input[name="name"]').value = currentUser.name;
         checkoutDialog.showModal();
       });
       document.querySelectorAll("[data-close]").forEach((button) => {
@@ -561,6 +696,7 @@
       });
 
       loadProducts();
+      refreshAccount();
     </script>
   </body>
 </html>
