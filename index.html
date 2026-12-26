@@ -244,7 +244,7 @@
         <div>
           <p class="eyebrow">Fresh from the mill</p>
           <h1 id="heroTitle">Good grain.<br><em>Ground your way.</em></h1>
-          <p class="hero-copy">Choose your favourite flour, pick the grind that suits your recipe, and enjoy it fresh at home.</p>
+          <p class="hero-copy">Choose from Indian grains and regional favourites, select the grind for your recipe, and enjoy freshly milled flour at home.</p>
           <div class="hero-delivery">◷ &nbsp; Quick delivery, estimated in 30 minutes</div>
         </div>
         <div class="hero-art" aria-label="Fresh grain ready to be milled">
@@ -256,9 +256,9 @@
       <section class="shell shop" aria-labelledby="shopTitle">
         <div class="section-heading">
           <div>
-            <p class="eyebrow">The flour market</p>
+            <p class="eyebrow">The Indian grain market</p>
             <h2 id="shopTitle">Find your perfect flour</h2>
-            <p>Every bag is 1 kg. Choose a grind for each flour.</p>
+            <p>Explore Indian staples, regional millets and traditional flour favourites. Every bag is 1 kg; choose Medium, Fine or Extra Fine.</p>
           </div>
           <label>
             <span class="sr-only" hidden>Search flours</span>
@@ -356,14 +356,30 @@
 
     <script>
       const products = [
-        { id: "whole-wheat", name: "Stoneground Atta", category: "Wheat", price: 78, emoji: "🌾", bg: "#eee4d0", description: "Hearty whole wheat with a naturally nutty flavour." },
-        { id: "durum", name: "Golden Durum", category: "Wheat", price: 92, emoji: "🌽", bg: "#f2e5c6", description: "Golden, protein-rich wheat for pasta and breads." },
-        { id: "ragi", name: "Ragi Flour", category: "Millets", price: 86, emoji: "🫘", bg: "#eadbd0", description: "Earthy finger millet, full of wholesome goodness." },
-        { id: "bajra", name: "Pearl Millet", category: "Millets", price: 72, emoji: "🌱", bg: "#e7e6cd", description: "A rustic millet flour for nourishing everyday meals." },
-        { id: "rice", name: "Red Rice Flour", category: "Rice", price: 98, emoji: "🍚", bg: "#f0ded5", description: "A gently sweet flour with a delicate, smooth texture." },
-        { id: "chickpea", name: "Chickpea Besan", category: "Pulses", price: 84, emoji: "🟡", bg: "#f1e6c8", description: "A versatile, protein-packed favourite for your kitchen." }
+        { id: "whole-wheat", name: "Stoneground Whole Wheat Atta", category: "Wheat", price: 78, emoji: "🌾", bg: "#eee4d0", description: "Everyday gehun atta for soft rotis, chapatis and parathas." },
+        { id: "durum", name: "Golden Durum Wheat Flour", category: "Wheat", price: 92, emoji: "🌽", bg: "#f2e5c6", description: "Golden durum wheat flour for breads, pasta and hearty bakes." },
+        { id: "rice-white", name: "Traditional White Rice Flour", category: "Rice", price: 90, emoji: "🍚", bg: "#f2eee3", description: "Fine-textured rice flour for idiyappam, dosa, snacks and batters." },
+        { id: "rice-red", name: "Red Rice Flour", category: "Rice", price: 98, emoji: "🍚", bg: "#f0ded5", description: "Nutty red rice flour for regional dishes, porridge and baking." },
+        { id: "rice-brown", name: "Brown Rice Flour", category: "Rice", price: 96, emoji: "🍚", bg: "#e8d9c5", description: "Whole-grain brown rice flour for rotis, pancakes and baking." },
+        { id: "maize", name: "Makki Atta (Maize Flour)", category: "Other Cereals", price: 72, emoji: "🌽", bg: "#f4e5b7", description: "Classic maize flour for makki ki roti and savoury preparations." },
+        { id: "barley", name: "Jau (Barley) Flour", category: "Other Cereals", price: 88, emoji: "🌾", bg: "#e8dfc8", description: "Traditional barley flour for sattu blends, rotis and porridges." },
+        { id: "oats", name: "Oat Flour", category: "Other Cereals", price: 115, emoji: "🥣", bg: "#eee6d8", description: "Mild oat flour for breakfast, pancakes and home baking." },
+        { id: "jowar", name: "Jowar (Sorghum) Flour", category: "Millets", price: 78, emoji: "🌱", bg: "#e8e6d2", description: "A Maharashtra and Deccan favourite for bhakri and everyday meals." },
+        { id: "bajra", name: "Bajra (Pearl Millet) Flour", category: "Millets", price: 72, emoji: "🌱", bg: "#e7e6cd", description: "Rustic pearl millet flour for bajra rotla, roti and khichdi." },
+        { id: "ragi", name: "Ragi (Finger Millet) Flour", category: "Millets", price: 86, emoji: "🫘", bg: "#eadbd0", description: "Earthy nachni flour for ragi dosa, porridge, bhakri and baking." },
+        { id: "foxtail", name: "Kangni (Foxtail Millet) Flour", category: "Millets", price: 105, emoji: "🌾", bg: "#e9e1c8", description: "Foxtail millet flour for regional rotis, dosa and savoury recipes." },
+        { id: "little-millet", name: "Kutki (Little Millet) Flour", category: "Millets", price: 105, emoji: "🌾", bg: "#e6e3cf", description: "Little millet flour for traditional meals and gluten-free recipes." },
+        { id: "kodo", name: "Kodo Millet Flour", category: "Millets", price: 108, emoji: "🌾", bg: "#e6ddc8", description: "Kodo millet flour for bhakri, dosa and everyday grain variety." },
+        { id: "barnyard", name: "Sawa (Barnyard Millet) Flour", category: "Millets", price: 108, emoji: "🌾", bg: "#e8e4d3", description: "Barnyard millet flour, also known as jhangora or sanwa in different regions." },
+        { id: "proso", name: "Cheena (Proso Millet) Flour", category: "Millets", price: 105, emoji: "🌾", bg: "#e8e2c9", description: "Proso millet flour for porridge, flatbreads and regional recipes." },
+        { id: "browntop", name: "Korale (Browntop Millet) Flour", category: "Millets", price: 110, emoji: "🌾", bg: "#e4ddca", description: "Traditional browntop millet flour for millet-based meals." },
+        { id: "buckwheat", name: "Kuttu (Buckwheat) Flour", category: "Pseudocereals", price: 130, emoji: "🌰", bg: "#eadfce", description: "Buckwheat flour commonly used in vrat recipes, rotis and pancakes." },
+        { id: "amaranth", name: "Rajgira (Amaranth) Flour", category: "Pseudocereals", price: 125, emoji: "🌿", bg: "#e9dfd2", description: "Amaranth flour for vrat puri, laddoo, thalipeeth and baking." },
+        { id: "chickpea", name: "Besan (Chickpea Flour)", category: "Pulses & Legumes", price: 84, emoji: "🟡", bg: "#f1e6c8", description: "Classic chana besan for pakoras, chilla, kadhi and batters." },
+        { id: "moong", name: "Moong Dal Flour", category: "Pulses & Legumes", price: 105, emoji: "🟢", bg: "#e5e8cf", description: "Mung bean flour for chilla, savoury pancakes and snacks." },
+        { id: "urad", name: "Urad Dal Flour", category: "Pulses & Legumes", price: 110, emoji: "⚪", bg: "#e8e2d7", description: "Black gram flour for traditional batters, papad and snacks." }
       ];
-      const grinds = ["Coarse", "Medium", "Fine", "Extra fine"];
+      const grinds = ["Medium", "Fine", "Extra Fine"];
       const categories = ["All flours", ...new Set(products.map((product) => product.category))];
       const cart = new Map();
       let activeCategory = "All flours";
@@ -505,7 +521,7 @@
                 </div>
               </div>
             </div>
-          </article>`).join("") : '<p class="empty-state">No flours found. Try another search or category.</p>';
+          </article>`).join("") : '<p class="empty-state">No grains found. Try another search or category.</p>';
       }
 
       function cartQuantity() {
@@ -530,7 +546,7 @@
               </div>
             </div>
             <span class="cart-item-price">${rupees.format(item.product.price * item.quantity)}</span>
-          </div>`).join("") : '<div class="cart-empty">Your basket is empty.<br>Choose a flour to get started.</div>';
+          </div>`).join("") : '<div class="cart-empty">Your basket is empty.<br>Choose a grain flour to get started.</div>';
         document.querySelector("#cartTotal").textContent = rupees.format(cartTotal());
         const checkoutTotal = document.querySelector("#checkoutTotal");
         if (checkoutTotal) checkoutTotal.textContent = rupees.format(cartTotal());
